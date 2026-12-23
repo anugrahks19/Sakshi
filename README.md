@@ -153,6 +153,36 @@ Every run automatically emits:
 ### Step 4 — Test Zero-Rewrite Extensibility (Adding Failure Class 10)
 Drop any new `.yaml` file matching `playbooks/schema.py` into `playbooks/` (no Python changes required) — `PlaybookRegistry` auto-discovers and validates it at startup.
 
+### Step 5 — One-Command Level 2 Setup, 14-Scenario Fault Injector & HITL Web UI (Track B)
+```bash
+# Install Track B package & dependencies (FastAPI, Uvicorn, sqlglot, Pydantic, PyYAML, Pytest)
+pip install -e .
+
+# One-command setup: init demo_platform, generate 14 isolated bundles, run RO/zero-leakage self-test, launch HITL UI
+python scripts/setup_and_run.py
+
+# Or run headless (no web server) for CI/judging
+python scripts/setup_and_run.py --no-server
+
+# Run CLI on any bundle (supports --stage L1|L2 and pre-merge --mock-l1)
+sakshi --stage L2 --mock-l1 tests/e2e/mock_l1_result.json --platform ./demo_platform --out ./outputs
+
+# Generate all 14 isolated judge scenarios (9 failure classes + 5 stress tests)
+python -m fault_injector.inject --all --out ./bundles
+
+# Run Track B E2E verification suite (validators, L2 Hard Gate, HITL UI, fault-injector isolation)
+pytest -v tests/e2e/
+
+# Optional Docker one-command launch
+docker compose up --build
+```
+
+The **Consent-Integrity One-Screen HITL Dashboard** (`http://127.0.0.1:8000`) renders:
+- Above-the-fold Severity, What/Where/Why, Confidence, Proposed Change (`NOT_APPLIED`), Multi-Domain Validator PASS/FAIL badges, Risks, Validation, and Rollback Plan.
+- **"Why NOT B?" Falsification Receipt** card, red **"Telemetry Injection Blocked"** badge, and live **"Hallucination Interception"** pill.
+- Hard HITL controls: `APPROVE` (writes immutable SHA-256 audit receipt only — **never auto-executes**), `REJECT`, and `REQUEST_MORE_INVESTIGATION` (persists `outputs/<incident_id>/incident_state.json`).
+- Technical Design Document (≤4 pages, all 8 FAQ Q72 topics): [`docs/design_doc.md`](docs/design_doc.md).
+
 ---
 
 ## 7. Input & Output Contracts

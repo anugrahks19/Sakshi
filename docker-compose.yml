@@ -1,0 +1,14 @@
+services:
+  sakshi:
+    build: .
+    container_name: sakshi-hitl-platform
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      - SAKSHI_LLM_PROVIDER=${SAKSHI_LLM_PROVIDER:-offline}
+      - SAKSHI_SEED=${SAKSHI_SEED:-42}
+    volumes:
+      - ./outputs:/app/outputs
+    restart: unless-stopped
