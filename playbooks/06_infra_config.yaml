@@ -1,0 +1,32 @@
+class_id: infra_or_config_change
+display_name: Infrastructure or Configuration Change
+description: Misconfigured environment variables, memory/CPU limits, Helm/Terraform/K8s drift, or broken feature flags.
+signal_cues:
+  - config
+  - terraform
+  - kubernetes
+  - k8s
+  - oomkilled
+  - memory limit
+  - env
+  - deployment
+  - helm
+  - crashloop
+default_tools:
+  - read_config
+  - git_log_diff
+  - query_metrics
+  - query_logs
+  - get_dependency_graph
+hypothesis_dimensions:
+  - Recent infrastructure or config commit altered limits, endpoints, or flags
+  - Container/pod resource limit triggered OOMKill or CPU throttling
+  - Environment drift between staging and production configuration
+required_corroboration_modalities:
+  - config
+  - git
+  - metrics
+severity_factors:
+  - CrashLoopBackOff or total service unavailability
+  - Resource saturation across cluster/pool
+  - Blast radius across dependent services

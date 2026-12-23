@@ -1,0 +1,33 @@
+class_id: api_failures_rate_limits
+display_name: API Failures, Rate Limits, and Dependency Issues
+description: Upstream/downstream HTTP 429 rate limiting, 5xx spikes, timeout cascades, circuit-breaker trips, or third-party API regressions.
+signal_cues:
+  - api
+  - 429
+  - rate limit
+  - throttle
+  - 500
+  - 502
+  - 504
+  - timeout
+  - upstream
+  - dependency
+  - circuit breaker
+default_tools:
+  - query_logs
+  - query_metrics
+  - check_cloud_status
+  - get_dependency_graph
+  - read_config
+hypothesis_dimensions:
+  - Traffic burst or retry storm exhausted API rate-limit quota (HTTP 429)
+  - Upstream dependency latency spike caused cascading timeouts
+  - Missing backoff/jitter or misconfigured client timeout threshold
+required_corroboration_modalities:
+  - logs
+  - metrics
+  - graph
+severity_factors:
+  - Error rate percentage above baseline
+  - Customer-facing vs internal batch impact
+  - Retry amplification risk

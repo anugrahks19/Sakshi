@@ -1,0 +1,31 @@
+class_id: sql_or_transformation_error
+display_name: SQL or Transformation Error
+description: Syntax error, semantic regression, division by zero, join explosion, or casting error in SQL/dbt/Spark transformations.
+signal_cues:
+  - sql
+  - query
+  - syntax error
+  - cast
+  - division by zero
+  - transform
+  - dbt
+  - join
+  - aggregation
+default_tools:
+  - query_logs
+  - git_log_diff
+  - inspect_schema_dq
+  - get_pipeline_runs
+  - get_dependency_graph
+hypothesis_dimensions:
+  - Recent SQL transformation commit introduced syntax or logic defect
+  - Unexpected input value triggered runtime cast or arithmetic error
+  - Query plan regression or join cardinality explosion
+required_corroboration_modalities:
+  - logs
+  - git
+  - pipeline_runs
+severity_factors:
+  - Silent data corruption vs hard job failure
+  - Downstream table staleness or wrong metrics
+  - Compute/slot exhaustion risk

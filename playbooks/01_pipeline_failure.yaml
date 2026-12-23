@@ -1,0 +1,32 @@
+class_id: data_pipeline_failure
+display_name: Data Pipeline Failure
+description: Orchestration, DAG scheduling, task failure, retry exhaustion, or SLA freshness breach in batch/streaming data pipelines.
+signal_cues:
+  - pipeline
+  - dag
+  - airflow
+  - task failed
+  - freshness
+  - sla
+  - backfill
+  - job failed
+  - etl
+default_tools:
+  - get_pipeline_runs
+  - query_logs
+  - get_dependency_graph
+  - query_metrics
+  - git_log_diff
+hypothesis_dimensions:
+  - Upstream task or sensor failure cascading downstream
+  - Recent DAG or orchestration config deployment
+  - Worker OOM, timeout, or scheduler starvation
+  - Upstream data delay causing SLA miss
+required_corroboration_modalities:
+  - pipeline_runs
+  - logs
+  - graph
+severity_factors:
+  - Number of blocked downstream tables and dashboards
+  - Freshness SLA breach window
+  - Consecutive failed runs

@@ -1,0 +1,32 @@
+class_id: data_quality_source_condition
+display_name: Data-Quality or Unexpected Source-Data Conditions
+description: Unexpected NULL spikes, duplicate primary keys, volume drops, malformed payloads, or out-of-range values from upstream sources.
+signal_cues:
+  - null
+  - duplicate
+  - row count
+  - volume drop
+  - anomaly
+  - data quality
+  - dq
+  - malformed
+  - corrupt
+  - constraint
+default_tools:
+  - inspect_schema_dq
+  - query_metrics
+  - get_pipeline_runs
+  - query_logs
+  - get_dependency_graph
+hypothesis_dimensions:
+  - Upstream source emitted unexpected NULLs, duplicates, or malformed records
+  - Source feed drop or delayed partition caused volume collapse
+  - Unhandled edge-case value bypassed ingestion validation
+required_corroboration_modalities:
+  - schema
+  - metrics
+  - logs
+severity_factors:
+  - Downstream metric distortion or silent corruption
+  - Percentage of records violating quality assertions
+  - Financial or regulatory reporting impact

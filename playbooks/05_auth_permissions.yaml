@@ -1,0 +1,34 @@
+class_id: auth_permissions_connectivity
+display_name: Authentication, Permissions, and Connectivity
+description: Expired credentials/tokens, IAM role/ACL denial, TLS/DNS failure, VPC firewall block, or network timeout.
+signal_cues:
+  - permission
+  - denied
+  - 401
+  - 403
+  - unauthorized
+  - iam
+  - expired
+  - credential
+  - token
+  - connection refused
+  - tls
+  - dns
+default_tools:
+  - query_logs
+  - read_config
+  - git_log_diff
+  - check_cloud_status
+  - get_dependency_graph
+hypothesis_dimensions:
+  - IAM role binding or ACL policy change revoked required read/write scope
+  - Service account key, OAuth token, or TLS certificate expired
+  - Network firewall, VPC routing, or DNS resolution change blocked connectivity
+required_corroboration_modalities:
+  - logs
+  - config
+  - git
+severity_factors:
+  - Complete authentication lockout across services
+  - Security impact vs operational outage
+  - Number of blocked pipelines or APIs

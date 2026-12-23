@@ -1,0 +1,32 @@
+class_id: cloud_service_degradation
+display_name: Cloud Service Degradation or Misconfiguration
+description: Managed cloud service outage, regional latency spike, quota exhaustion, or service misconfiguration.
+signal_cues:
+  - gcp
+  - cloud
+  - bigquery
+  - pubsub
+  - dataflow
+  - quota
+  - service unavailable
+  - 503
+  - regional
+  - degradation
+default_tools:
+  - check_cloud_status
+  - query_metrics
+  - query_logs
+  - read_config
+  - get_dependency_graph
+hypothesis_dimensions:
+  - Provider-side regional incident or control-plane degradation
+  - Project quota or concurrency limit saturation
+  - Service endpoint or region misconfiguration
+required_corroboration_modalities:
+  - cloud_status
+  - metrics
+  - logs
+severity_factors:
+  - Multi-service regional blast radius
+  - Availability drop vs latency degradation
+  - Whether provider incident requires waiting/escalation

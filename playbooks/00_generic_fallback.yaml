@@ -1,0 +1,25 @@
+class_id: generic_fallback
+display_name: Generic Unseen Failure Class Fallback
+description: Hypothesis-driven fallback investigation strategy for novel or unclassified failure modes outside Classes 1-9.
+is_fallback: true
+signal_cues: []
+default_tools:
+  - get_dependency_graph
+  - query_logs
+  - query_metrics
+  - get_pipeline_runs
+  - git_log_diff
+  - check_cloud_status
+hypothesis_dimensions:
+  - Upstream dependency or recent change propagation
+  - Resource saturation or infrastructure degradation
+  - Data or schema anomaly at ingestion boundary
+  - Transient external dependency or timing/clock anomaly
+required_corroboration_modalities:
+  - logs
+  - metrics
+  - graph
+severity_factors:
+  - Downstream blast radius count
+  - SLA breach duration
+  - Ongoing error rate vs pre-incident baseline

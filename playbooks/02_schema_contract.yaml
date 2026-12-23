@@ -1,0 +1,31 @@
+class_id: schema_or_data_contract_change
+display_name: Schema or Data-Contract Change
+description: Breaking column rename, removal, type widening/narrowing, or schema contract drift between producer and consumer.
+signal_cues:
+  - schema
+  - column
+  - contract
+  - missing field
+  - type mismatch
+  - incompatible
+  - renamed
+  - unknown column
+  - no such column
+default_tools:
+  - inspect_schema_dq
+  - git_log_diff
+  - query_logs
+  - get_dependency_graph
+  - get_pipeline_runs
+hypothesis_dimensions:
+  - Upstream producer commit altered column name or data type
+  - Schema registry or contract version mismatch
+  - Downstream consumer SQL/serializer pinned to obsolete schema
+required_corroboration_modalities:
+  - schema
+  - git
+  - logs
+severity_factors:
+  - Count of downstream consumers failing schema validation
+  - Data ingestion halt vs partial drop
+  - Tier of impacted analytics/reporting datasets

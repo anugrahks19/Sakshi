@@ -1,0 +1,32 @@
+class_id: framework_or_app_code_defect
+display_name: Framework or Application-Code Defect
+description: Unhandled exceptions, logic regressions, dependency/library upgrade breaks, serialization bugs, or memory leaks in application or framework code.
+signal_cues:
+  - exception
+  - traceback
+  - keyerror
+  - attributeerror
+  - typeerror
+  - nullpointer
+  - bug
+  - regression
+  - library
+  - dependency version
+default_tools:
+  - query_logs
+  - git_log_diff
+  - get_pipeline_runs
+  - query_metrics
+  - get_dependency_graph
+hypothesis_dimensions:
+  - Recent code commit introduced unhandled exception or logic defect
+  - Library or framework dependency upgrade broke API compatibility
+  - Edge-case input triggered untested code path
+required_corroboration_modalities:
+  - logs
+  - git
+  - pipeline_runs
+severity_factors:
+  - Crash frequency and affected endpoints/jobs
+  - Regression scope since last healthy release
+  - Workaround availability
