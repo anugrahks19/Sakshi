@@ -1,0 +1,8 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:10:00Z",
+    "component": "pipeline:daily_orders_agg",
+    "error_rate": 1.0,
+    "rows_processed": 0
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "incident_id": "inc-02-schema-rename",
+  "scenario_tag": "02_schema_contract_change",
+  "title": "Nightly orders_transform failed after upstream column rename",
+  "alerts": [
+    {
+      "alert_id": "ALT-201",
+      "utc_ts": "2026-12-23T02:15:00Z",
+      "component": "table:analytics_daily_orders",
+      "signal": "Freshness SLA violation: no new partition since 01:00Z"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:05:11Z",
+      "level": "ERROR",
+      "service": "orders_transform",
+      "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"
+    },
+    {
+      "utc_ts": "2026-12-23T02:05:12Z",
+      "level": "WARN",
+      "service": "orders_ingest",
+      "msg": "Schema v2 active on raw_orders: column total_amt replaced by gross_amount"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:05:00Z",
+      "component": "pipeline:orders_transform",
+      "error_rate": 1.0,
+      "rows_processed": 0,
+      "freshness_lag_sec": 3900
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "a1b2c3d4e5f6",
+    "utc_ts": "2026-12-23T01:40:12Z",
+    "author": "upstream-eng@demo.local",
+    "message": "feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+    "file": "sql/orders_transform.sql",
+    "diff": "Schema producer changed raw_orders.total_amt -> raw_orders.gross_amount without updating sql/orders_transform.sql"
+  }
+}

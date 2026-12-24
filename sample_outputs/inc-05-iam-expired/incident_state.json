@@ -1,0 +1,593 @@
+{
+  "incident_id": "inc-05-iam-expired",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/05_auth_iam_connectivity/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "pipeline:orders_ingest",
+  "origin_candidates": [
+    "pipeline:orders_ingest"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-05-iam-expired",
+    "scenario_tag": "05_auth_iam_connectivity",
+    "title": "Ingestion failing with 401/403 IAM token expiry",
+    "alerts": [
+      {
+        "alert_id": "ALT-501",
+        "utc_ts": "2026-12-23T02:05:00Z",
+        "component": "pipeline:orders_ingest",
+        "signal": "HTTP 403 PermissionDenied writing to raw_orders"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:00:04Z",
+        "level": "ERROR",
+        "service": "iam_auth",
+        "msg": "TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)"
+      },
+      {
+        "utc_ts": "2026-12-23T02:00:05Z",
+        "level": "ERROR",
+        "service": "orders_ingest",
+        "msg": "PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:00:00Z",
+        "component": "pipeline:orders_ingest",
+        "error_rate": 1.0,
+        "rows_processed": 0
+      }
+    ]
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "auth_permissions_connectivity",
+  "playbooks_used": [
+    "05_auth_permissions.yaml",
+    "03_sql_transformation.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "pipeline:orders_ingest"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "IAM role binding or ACL policy change revoked required read/write scope",
+      "failure_class": "auth_permissions_connectivity",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Service account key, OAuth token, or TLS certificate expired",
+      "failure_class": "auth_permissions_connectivity",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "Recent SQL transformation commit introduced syntax or logic defect",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Unexpected input value triggered runtime cast or arithmetic error",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "read_config",
+    "git_log_diff",
+    "check_cloud_status",
+    "inspect_schema_dq",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 39,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L35",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "HTTP 403 PermissionDenied writing to raw_orders",
+        "sha256": "908786e73116710c06cd5dbdb6fee8b8df482d4db3ac1512145d89c55e8f16e6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-501\",\n      \"component\": \"pipeline:orders_ingest\",\n      \"signal\": \"HTTP 403 PermissionDenied writing to raw_orders\",\n      \"utc_ts\": \"2026-12-23T02:05:00Z\"\n    }\n  ],\n  \"incident_id\": \"inc-05-iam-expired\",\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)\",\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:00:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"05_auth_iam_connectivity\",\n  \"title\": \"Ingestion failing with 401/403 IAM token expiry\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4fdad04a9ad5006b544525919158996302ba8e814e086603d9c252223429007b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "ed70cb2a700394f0238e4be591e5d4d84300fd231fb39453842f17d34d0b81de",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:00:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cc46afdd59fc01871871a754e8d87002277808adba7d0755140e6336be8ac213",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"pipeline:orders_ingest\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "ac6179ddc0211b42923cc10cc770b8cd9289a02ffd644dd3b7f94eab722aea73",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    }\n  ],\n  \"service\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_2>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_1>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_2>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_1>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2617ac4719350083483ad871bb70a4c65b08f0c0fda1df8117aa74bf21d50518",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"auth_permissions_connectivity pipeline:orders_ingest\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_2>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_1>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_2>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_1>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

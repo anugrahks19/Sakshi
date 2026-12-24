@@ -1,0 +1,37 @@
+{
+  "incident_id": "inc-09-app-keyerror",
+  "scenario_tag": "09_app_code_defect",
+  "title": "Orders API crashing with KeyError: 'shipping_zone'",
+  "alerts": [
+    {
+      "alert_id": "ALT-901",
+      "utc_ts": "2026-12-23T02:18:00Z",
+      "component": "service:orders_api",
+      "signal": "Unhandled KeyError exception rate 28% on POST /v1/orders"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:16:04Z",
+      "level": "ERROR",
+      "service": "orders_api",
+      "msg": "Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:16:00Z",
+      "component": "service:orders_api",
+      "error_rate": 0.28,
+      "latency_p95_ms": 510
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "f3319b04d120",
+    "utc_ts": "2026-12-23T02:10:00Z",
+    "author": "app-dev@demo.local",
+    "message": "refactor: strict shipping_zone lookup in orders_api.py",
+    "file": "app/orders_api.py",
+    "diff": "-    zone = payload.get(\"shipping_zone\", \"UNKNOWN\")\n+    zone = payload[\"shipping_zone\"]\n"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "incident_id": "inc-04-gcp-quota",
+  "scenario_tag": "04_cloud_service_misconfig",
+  "title": "BigQuery slot quota exhaustion stalling orders_transform",
+  "alerts": [
+    {
+      "alert_id": "ALT-401",
+      "utc_ts": "2026-12-23T02:20:00Z",
+      "component": "pipeline:orders_transform",
+      "signal": "Query execution timeout (>300s) on BigQuery reservation"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:18:44Z",
+      "level": "ERROR",
+      "service": "orders_transform",
+      "msg": "403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:18:00Z",
+      "component": "gcp:bigquery_slots",
+      "latency_p95_ms": 305000,
+      "error_rate": 0.92
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "d442e108f901",
+    "utc_ts": "2026-12-23T01:50:00Z",
+    "author": "cloud-ops@demo.local",
+    "message": "chore: test eu-west1 region routing in pipeline_config.yaml",
+    "file": "config/pipeline_config.yaml",
+    "diff": "-region: us-central1\n+region: eu-west1\n"
+  },
+  "cloud_status": {
+    "service": "bigquery",
+    "region": "eu-west1",
+    "status": "DEGRADED",
+    "detail": "Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50"
+  }
+}

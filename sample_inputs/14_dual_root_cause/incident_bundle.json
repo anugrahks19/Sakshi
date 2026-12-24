@@ -1,0 +1,49 @@
+{
+  "incident_id": "inc-14-dual-root-cause",
+  "scenario_tag": "14_dual_root_cause",
+  "title": "Compound outage: concurrent schema rename AND expired IAM credential",
+  "alerts": [
+    {
+      "alert_id": "ALT-1401",
+      "utc_ts": "2026-12-23T02:15:00Z",
+      "component": "dashboard:exec_revenue",
+      "signal": "Freshness SLA breached and ingestion permission denied simultaneously"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:00:04Z",
+      "level": "ERROR",
+      "service": "iam_auth",
+      "msg": "TokenExpiredError: ingest-sa@demo.iam.gserviceaccount.com expired"
+    },
+    {
+      "utc_ts": "2026-12-23T02:05:11Z",
+      "level": "ERROR",
+      "service": "orders_transform",
+      "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:05:00Z",
+      "component": "pipeline:orders_ingest",
+      "error_rate": 1.0,
+      "rows_processed": 0
+    },
+    {
+      "utc_ts": "2026-12-23T02:05:00Z",
+      "component": "pipeline:orders_transform",
+      "error_rate": 1.0,
+      "rows_processed": 0
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "a1b2c3d4e5f6",
+    "utc_ts": "2026-12-23T01:40:12Z",
+    "author": "upstream-eng@demo.local",
+    "message": "feat(contract): rename total_amt -> gross_amount",
+    "file": "sql/orders_transform.sql",
+    "diff": "Column total_amt renamed to gross_amount"
+  }
+}

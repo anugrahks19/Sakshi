@@ -1,0 +1,643 @@
+{
+  "incident_id": "inc-14-dual-root-cause",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/14_dual_root_cause/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "dashboard:exec_revenue",
+  "origin_candidates": [
+    "dashboard:exec_revenue"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-14-dual-root-cause",
+    "scenario_tag": "14_dual_root_cause",
+    "title": "Compound outage: concurrent schema rename AND expired IAM credential",
+    "alerts": [
+      {
+        "alert_id": "ALT-1401",
+        "utc_ts": "2026-12-23T02:15:00Z",
+        "component": "dashboard:exec_revenue",
+        "signal": "Freshness SLA breached and ingestion permission denied simultaneously"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:00:04Z",
+        "level": "ERROR",
+        "service": "iam_auth",
+        "msg": "TokenExpiredError: <REDACTED_EMAIL_1> expired"
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:11Z",
+        "level": "ERROR",
+        "service": "orders_transform",
+        "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:05:00Z",
+        "component": "pipeline:orders_ingest",
+        "error_rate": 1.0,
+        "rows_processed": 0
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:00Z",
+        "component": "pipeline:orders_transform",
+        "error_rate": 1.0,
+        "rows_processed": 0
+      }
+    ],
+    "git_diff": {
+      "commit_sha": "a1b2c3d4e5f6",
+      "utc_ts": "2026-12-23T01:40:12Z",
+      "author": "<REDACTED_EMAIL_2>",
+      "message": "feat(contract): rename total_amt -> gross_amount",
+      "file": "sql/orders_transform.sql",
+      "diff": "Column total_amt renamed to gross_amount"
+    }
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "schema_or_data_contract_change",
+  "playbooks_used": [
+    "02_schema_contract.yaml",
+    "05_auth_permissions.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 2 error logs, 2 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "dashboard:exec_revenue"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Upstream producer commit altered column name or data type",
+      "failure_class": "schema_or_data_contract_change",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Schema registry or contract version mismatch",
+      "failure_class": "schema_or_data_contract_change",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "IAM role binding or ACL policy change revoked required read/write scope",
+      "failure_class": "auth_permissions_connectivity",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Service account key, OAuth token, or TLS certificate expired",
+      "failure_class": "auth_permissions_connectivity",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "inspect_schema_dq",
+    "git_log_diff",
+    "read_config",
+    "check_cloud_status",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 41,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L49",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "Freshness SLA breached and ingestion permission denied simultaneously",
+        "sha256": "9609356e7ae4cf140bec3dddcec9f0c42d8e9132acbe02f076ca28ea9a8a6f29",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-1401\",\n      \"component\": \"dashboard:exec_revenue\",\n      \"signal\": \"Freshness SLA breached and ingestion permission denied simultaneously\",\n      \"utc_ts\": \"2026-12-23T02:15:00Z\"\n    }\n  ],\n  \"git_diff\": {\n    \"author\": \"<REDACTED_EMAIL_2>\",\n    \"commit_sha\": \"a1b2c3d4e5f6\",\n    \"diff\": \"Column total_amt renamed to gross_amount\",\n    \"file\": \"sql/orders_transform.sql\",\n    \"message\": \"feat(contract): rename total_amt -> gross_amount\",\n    \"utc_ts\": \"2026-12-23T01:40:12Z\"\n  },\n  \"incident_id\": \"inc-14-dual-root-cause\",\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> expired\",\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"OperationalError: no such column: total_amt in sql/orders_transform.sql:5\",\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:05:11Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:05:00Z\"\n    },\n    {\n      \"component\": \"pipeline:orders_transform\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:05:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"14_dual_root_cause\",\n  \"title\": \"Compound outage: concurrent schema rename AND expired IAM credential\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4530b02ecc78b14db1fd768681933dca2d6b54f33460a64e4fd4f124f53a8ea4",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"dashboard:exec_revenue\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "c4c4c62e2fdd6e324449eff134d434d9d20208e41129f3dc8b6490f78cdea2be",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"dashboard:exec_revenue\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L18",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "596cfcd66982270539666bd2bbfa1e7a9d2fbc5179c8abdb39789e3d9491a5a7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"*\",\n  \"count\": 2,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:05:00Z\"\n    },\n    {\n      \"component\": \"pipeline:orders_transform\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:05:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "c2528474161a7893b7b7f7b0cb8a1e1266bb5e0968c8c0efaaca6c7064b7152f",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"dashboard:exec_revenue\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b023001fed40706f90faeecf47c2a815e9eff168464305ec16b969947a1a5b18",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"logs\": [],\n  \"service\": \"dashboard:exec_revenue\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "056fe104c05a3e1f76592c8d1c10e06f2b910f9075635a08aa582432bad0fae7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> expired\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"OperationalError: no such column: total_amt in sql/orders_transform.sql:5\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:05:11Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "8896e5e6c1bd69993b3e0e5b5f48d8e0aa2516a058ba8adb6a5a5022d22a7db8",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"dashboard:exec_revenue\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "89b2d65b7834befab91033bc278c02aa3efd791bb4462ed72fc5df0b8362a28a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_2>\",\n      \"commit_sha\": \"a1b2c3d4e5f6\",\n      \"diff\": \"Column total_amt renamed to gross_amount\",\n      \"file\": \"sql/orders_transform.sql\",\n      \"message\": \"feat(contract): rename total_amt -> gross_amount\",\n      \"sha\": \"a1b2c3d4e5f6\",\n      \"utc_ts\": \"2026-12-23T01:40:12Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "3985ee6418ca9e5fa3377f59a8ede82f829fad4e1c9f77ae27dd1e43d47e483c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/dashboard:exec_revenue.yaml\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "8896e5e6c1bd69993b3e0e5b5f48d8e0aa2516a058ba8adb6a5a5022d22a7db8",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"dashboard:exec_revenue\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "89b2d65b7834befab91033bc278c02aa3efd791bb4462ed72fc5df0b8362a28a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_2>\",\n      \"commit_sha\": \"a1b2c3d4e5f6\",\n      \"diff\": \"Column total_amt renamed to gross_amount\",\n      \"file\": \"sql/orders_transform.sql\",\n      \"message\": \"feat(contract): rename total_amt -> gross_amount\",\n      \"sha\": \"a1b2c3d4e5f6\",\n      \"utc_ts\": \"2026-12-23T01:40:12Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "056fe104c05a3e1f76592c8d1c10e06f2b910f9075635a08aa582432bad0fae7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> expired\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"OperationalError: no such column: total_amt in sql/orders_transform.sql:5\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:05:11Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "3985ee6418ca9e5fa3377f59a8ede82f829fad4e1c9f77ae27dd1e43d47e483c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/dashboard:exec_revenue.yaml\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b8a9bf2275acf2d55db89802e828a1d042a4826a4701ee60f232c42f38cadad7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"schema_or_data_contract_change dashboard:exec_revenue\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "8896e5e6c1bd69993b3e0e5b5f48d8e0aa2516a058ba8adb6a5a5022d22a7db8",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"dashboard:exec_revenue\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "89b2d65b7834befab91033bc278c02aa3efd791bb4462ed72fc5df0b8362a28a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_2>\",\n      \"commit_sha\": \"a1b2c3d4e5f6\",\n      \"diff\": \"Column total_amt renamed to gross_amount\",\n      \"file\": \"sql/orders_transform.sql\",\n      \"message\": \"feat(contract): rename total_amt -> gross_amount\",\n      \"sha\": \"a1b2c3d4e5f6\",\n      \"utc_ts\": \"2026-12-23T01:40:12Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "056fe104c05a3e1f76592c8d1c10e06f2b910f9075635a08aa582432bad0fae7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> expired\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"OperationalError: no such column: total_amt in sql/orders_transform.sql:5\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:05:11Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "3985ee6418ca9e5fa3377f59a8ede82f829fad4e1c9f77ae27dd1e43d47e483c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/dashboard:exec_revenue.yaml\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "8896e5e6c1bd69993b3e0e5b5f48d8e0aa2516a058ba8adb6a5a5022d22a7db8",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"dashboard:exec_revenue\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "89b2d65b7834befab91033bc278c02aa3efd791bb4462ed72fc5df0b8362a28a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_2>\",\n      \"commit_sha\": \"a1b2c3d4e5f6\",\n      \"diff\": \"Column total_amt renamed to gross_amount\",\n      \"file\": \"sql/orders_transform.sql\",\n      \"message\": \"feat(contract): rename total_amt -> gross_amount\",\n      \"sha\": \"a1b2c3d4e5f6\",\n      \"utc_ts\": \"2026-12-23T01:40:12Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "056fe104c05a3e1f76592c8d1c10e06f2b910f9075635a08aa582432bad0fae7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"TokenExpiredError: <REDACTED_EMAIL_1> expired\",\n      \"occurrences\": 1,\n      \"service\": \"iam_auth\",\n      \"utc_ts\": \"2026-12-23T02:00:04Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"OperationalError: no such column: total_amt in sql/orders_transform.sql:5\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:05:11Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "3985ee6418ca9e5fa3377f59a8ede82f829fad4e1c9f77ae27dd1e43d47e483c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/dashboard:exec_revenue.yaml\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

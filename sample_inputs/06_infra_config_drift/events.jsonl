@@ -1,0 +1,1 @@
+{"utc_ts": "2026-12-23T02:10:22Z", "level": "ERROR", "service": "k8s", "msg": "Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)"}

@@ -1,0 +1,8 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:16:00Z",
+    "component": "service:orders_api",
+    "error_rate": 0.28,
+    "latency_p95_ms": 510
+  }
+]

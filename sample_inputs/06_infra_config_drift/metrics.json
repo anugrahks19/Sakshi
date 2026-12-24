@@ -1,0 +1,8 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:10:00Z",
+    "component": "k8s:orders-transform-worker",
+    "memory_util_pct": 100.0,
+    "error_rate": 0.85
+  }
+]

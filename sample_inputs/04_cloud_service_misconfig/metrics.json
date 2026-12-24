@@ -1,0 +1,8 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:18:00Z",
+    "component": "gcp:bigquery_slots",
+    "latency_p95_ms": 305000,
+    "error_rate": 0.92
+  }
+]

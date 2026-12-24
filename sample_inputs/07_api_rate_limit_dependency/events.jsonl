@@ -1,0 +1,2 @@
+{"utc_ts": "2026-12-23T02:20:11Z", "level": "ERROR", "service": "orders_api", "msg": "Upstream api:shipping_rates returned HTTP 429 Too Many Requests (Retry-After: 60)"}
+{"utc_ts": "2026-12-23T02:20:12Z", "level": "WARN", "service": "orders_api", "msg": "Immediate retry loop triggered; retry_backoff_sec=0"}

@@ -1,0 +1,37 @@
+{
+  "incident_id": "inc-06-k8s-oom",
+  "scenario_tag": "06_infra_config_drift",
+  "title": "orders-transform-worker CrashLoopBackOff (OOMKilled)",
+  "alerts": [
+    {
+      "alert_id": "ALT-601",
+      "utc_ts": "2026-12-23T02:14:00Z",
+      "component": "k8s:orders-transform-worker",
+      "signal": "Pod restart count=6 in 10m (OOMKilled)"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:10:22Z",
+      "level": "ERROR",
+      "service": "k8s",
+      "msg": "Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:10:00Z",
+      "component": "k8s:orders-transform-worker",
+      "memory_util_pct": 100.0,
+      "error_rate": 0.85
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "e991a032c771",
+    "utc_ts": "2026-12-23T01:58:00Z",
+    "author": "infra-bot@demo.local",
+    "message": "chore(k8s): rightsize worker memory limit",
+    "file": "config/k8s_deployment.yaml",
+    "diff": "-              memory: 2Gi\n+              memory: 256Mi\n"
+  }
+}

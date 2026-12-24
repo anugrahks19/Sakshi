@@ -1,0 +1,35 @@
+{
+  "incident_id": "inc-13-dst-clock-skew",
+  "scenario_tag": "13_unseen_class_10",
+  "title": "Unseen Class 10: DST timezone clock-skew causing negative delivery durations",
+  "alerts": [
+    {
+      "alert_id": "ALT-1301",
+      "utc_ts": "2026-12-23T02:40:00Z",
+      "component": "table:analytics_daily_orders",
+      "signal": "Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:35:00Z",
+      "level": "WARN",
+      "service": "orders_ingest",
+      "msg": "Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)"
+    },
+    {
+      "utc_ts": "2026-12-23T02:36:10Z",
+      "level": "WARN",
+      "service": "orders_transform",
+      "msg": "412 late-window events computed negative delivery_duration_sec=-3600"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:35:00Z",
+      "component": "pipeline:orders_transform",
+      "clock_skew_sec": 3600,
+      "negative_duration_rows": 412
+    }
+  ]
+}

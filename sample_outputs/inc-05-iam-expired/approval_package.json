@@ -1,0 +1,639 @@
+{
+  "level1": {
+    "incident_id": "inc-05-iam-expired",
+    "summary": "[SEV2] auth_permissions_connectivity on pipeline:orders_ingest: IAM role binding or ACL policy change revoked required read/write scope; Service account key, OAuth token, or TLS certificate expired",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-05-iam-expired",
+      "scenario_tag": "05_auth_iam_connectivity",
+      "title": "Ingestion failing with 401/403 IAM token expiry",
+      "alerts": [
+        {
+          "alert_id": "ALT-501",
+          "utc_ts": "2026-12-23T02:05:00Z",
+          "component": "pipeline:orders_ingest",
+          "signal": "HTTP 403 PermissionDenied writing to raw_orders"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:00:04Z",
+          "level": "ERROR",
+          "service": "iam_auth",
+          "msg": "TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)"
+        },
+        {
+          "utc_ts": "2026-12-23T02:00:05Z",
+          "level": "ERROR",
+          "service": "orders_ingest",
+          "msg": "PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:00:00Z",
+          "component": "pipeline:orders_ingest",
+          "error_rate": 1.0,
+          "rows_processed": 0
+        }
+      ]
+    },
+    "is_real_incident": true,
+    "false_alarm_evidence_refs": [],
+    "failure_class": "auth_permissions_connectivity",
+    "playbooks_used": [
+      "05_auth_permissions.yaml",
+      "03_sql_transformation.yaml"
+    ],
+    "severity": "SEV2",
+    "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+    "affected_components": [
+      "pipeline:orders_ingest"
+    ],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [
+      {
+        "utc_ts": "",
+        "event": "Recent code/config change",
+        "evidence_id": "EV-GIT-001"
+      },
+      {
+        "utc_ts": "",
+        "event": "Recent code/config change",
+        "evidence_id": "EV-GIT-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:00:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:00:04Z",
+        "event": "Log error on iam_auth: TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)",
+        "evidence_id": "EV-LOG-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:00:05Z",
+        "event": "Log error on orders_ingest: PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders",
+        "evidence_id": "EV-LOG-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:00:05Z",
+        "event": "Log error on orders_ingest: PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders",
+        "evidence_id": "EV-LOG-002"
+      }
+    ],
+    "evaluated_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "IAM role binding or ACL policy change revoked required read/write scope",
+        "failure_class": "auth_permissions_connectivity",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-001"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      },
+      {
+        "id": "H2",
+        "statement": "Service account key, OAuth token, or TLS certificate expired",
+        "failure_class": "auth_permissions_connectivity",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-001"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      },
+      {
+        "id": "H3",
+        "statement": "Recent SQL transformation commit introduced syntax or logic defect",
+        "failure_class": "sql_or_transformation_error",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-001"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.65
+      },
+      {
+        "id": "H4",
+        "statement": "Unexpected input value triggered runtime cast or arithmetic error",
+        "failure_class": "sql_or_transformation_error",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-001"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      }
+    ],
+    "falsification_receipt": null,
+    "rca_status": "DIAGNOSED",
+    "root_causes": [
+      "IAM role binding or ACL policy change revoked required read/write scope",
+      "Service account key, OAuth token, or TLS certificate expired",
+      "Recent SQL transformation commit introduced syntax or logic defect",
+      "Unexpected input value triggered runtime cast or arithmetic error"
+    ],
+    "what_went_wrong": "Recent code/config change",
+    "where_it_occurred": "pipeline:orders_ingest",
+    "why_it_happened": "IAM role binding or ACL policy change revoked required read/write scope; Service account key, OAuth token, or TLS certificate expired",
+    "causal_chain": [
+      "EV-GIT-001 (Recent code/config change)",
+      "EV-GIT-002 (Recent code/config change)",
+      "EV-METRIC-001 (Metric metric anomalous at value None)",
+      "EV-LOG-002 (Log error on iam_auth: TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>))",
+      "EV-LOG-001 (Log error on orders_ingest: PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders)"
+    ],
+    "confirmed_findings": [
+      {
+        "claim": "Recent code/config change",
+        "evidence_ids": [
+          "EV-GIT-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Recent code/config change",
+        "evidence_ids": [
+          "EV-GIT-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_ingest: PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders",
+        "evidence_ids": [
+          "EV-LOG-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on iam_auth: TokenExpiredError: <REDACTED_EMAIL_1> credential expired at 2026-12-23T00:00:00Z (Bearer <REDACTED_BEARER_TOKEN_1>)",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_ingest: PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [
+      "Missing corroborating evidence for modality: config",
+      "Missing corroborating evidence for modality: pipeline_runs"
+    ],
+    "confidence_level": "HIGH",
+    "confidence_score": 0.765,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "PARTIAL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L35",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "HTTP 403 PermissionDenied writing to raw_orders",
+        "sha256": "908786e73116710c06cd5dbdb6fee8b8df482d4db3ac1512145d89c55e8f16e6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4fdad04a9ad5006b544525919158996302ba8e814e086603d9c252223429007b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "ed70cb2a700394f0238e4be591e5d4d84300fd231fb39453842f17d34d0b81de",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cc46afdd59fc01871871a754e8d87002277808adba7d0755140e6336be8ac213",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "ac6179ddc0211b42923cc10cc770b8cd9289a02ffd644dd3b7f94eab722aea73",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2617ac4719350083483ad871bb70a4c65b08f0c0fda1df8117aa74bf21d50518",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c551ac03571809a871b9d2a744c81ee92c2a921477f4afcc798a83bce9239b9b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "08948bbaeda401a828f0f6d56f724eda682b8a0cf8672c23b90099a3343c8b19",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "98d48d3a7bfb2e5aa59ab0e52b83edaf8b39eaef5fa57f271840362cad8df2a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 3,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-05-iam-expired/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-05-iam-expired/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-05-iam-expired/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "PERMISSION_CHANGE",
+    "target_component": "pipeline:orders_ingest",
+    "proposed_change": "PROPOSED (NOT APPLIED) — Rotate expired credential and enforce least-privilege IAM binding:\n```json\n{\n  \"service_account\": \"ingest-sa@demo.iam.gserviceaccount.com\",\n  \"bindings\": [\n    {\"role\": \"roles/bigquery.dataViewer\", \"resource\": \"dataset:raw_orders\"},\n    {\"role\": \"roles/bigquery.dataEditor\", \"resource\": \"dataset:stg_orders\"}\n  ]\n}\n```",
+    "justification": "Restores least-privilege access without granting wildcard roles. Root cause: IAM role binding or ACL policy change revoked required read/write scope; Service account key, OAuth token, or TLS certificate expired",
+    "risks": [
+      "Credential rotation requires secret-store sync before pipeline retry."
+    ],
+    "impacted_components": [
+      "pipeline:orders_ingest"
+    ],
+    "validation_approach": "Validate IAM policy JSON for least-privilege compliance and run read-only dry-run auth check.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      },
+      "iam_policy": {
+        "validator": "iam_policy",
+        "status": "PASS",
+        "violations": [],
+        "errors": []
+      }
+    },
+    "rollback_plan": "Revoke newly issued token and restore prior IAM binding snapshot.",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

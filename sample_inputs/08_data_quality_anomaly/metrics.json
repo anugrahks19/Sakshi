@@ -1,0 +1,9 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:25:00Z",
+    "component": "table:raw_orders",
+    "error_rate": 0.0,
+    "rows_processed": 1310,
+    "null_rate_customer_id": 0.38
+  }
+]

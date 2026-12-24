@@ -1,0 +1,613 @@
+{
+  "level1": {
+    "incident_id": "inc-02-schema-rename",
+    "summary": "[SEV2] schema_or_data_contract_change on table:analytics_daily_orders: Upstream producer commit altered column name or data type; Schema registry or contract version mismatch",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-02-schema-rename",
+      "scenario_tag": "02_schema_contract_change",
+      "title": "Nightly orders_transform failed after upstream column rename",
+      "alerts": [
+        {
+          "alert_id": "ALT-201",
+          "utc_ts": "2026-12-23T02:15:00Z",
+          "component": "table:analytics_daily_orders",
+          "signal": "Freshness SLA violation: no new partition since 01:00Z"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:05:11Z",
+          "level": "ERROR",
+          "service": "orders_transform",
+          "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"
+        },
+        {
+          "utc_ts": "2026-12-23T02:05:12Z",
+          "level": "WARN",
+          "service": "orders_ingest",
+          "msg": "Schema v2 active on raw_orders: column total_amt replaced by gross_amount"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:05:00Z",
+          "component": "pipeline:orders_transform",
+          "error_rate": 1.0,
+          "rows_processed": 0,
+          "freshness_lag_sec": 3900
+        }
+      ],
+      "git_diff": {
+        "commit_sha": "a1b2c3d4e5f6",
+        "utc_ts": "2026-12-23T01:40:12Z",
+        "author": "<REDACTED_EMAIL_1>",
+        "message": "feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+        "file": "sql/orders_transform.sql",
+        "diff": "Schema producer changed raw_orders.total_amt -> raw_orders.gross_amount without updating sql/orders_transform.sql"
+      }
+    },
+    "is_real_incident": true,
+    "false_alarm_evidence_refs": [],
+    "failure_class": "schema_or_data_contract_change",
+    "playbooks_used": [
+      "02_schema_contract.yaml",
+      "01_pipeline_failure.yaml"
+    ],
+    "severity": "SEV2",
+    "severity_justification": "Real incident: 0 failed pipeline runs, 2 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+    "affected_components": [
+      "table:analytics_daily_orders"
+    ],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [
+      {
+        "utc_ts": "2026-12-23T01:40:12Z",
+        "event": "Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+        "evidence_id": "EV-GIT-001"
+      },
+      {
+        "utc_ts": "2026-12-23T01:40:12Z",
+        "event": "Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+        "evidence_id": "EV-GIT-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:11Z",
+        "event": "Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5",
+        "evidence_id": "EV-LOG-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:11Z",
+        "event": "Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5",
+        "evidence_id": "EV-LOG-003"
+      },
+      {
+        "utc_ts": "2026-12-23T02:05:12Z",
+        "event": "Log error on orders_ingest: Schema v2 active on raw_orders: column total_amt replaced by gross_amount",
+        "evidence_id": "EV-LOG-002"
+      }
+    ],
+    "evaluated_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Upstream producer commit altered column name or data type",
+        "failure_class": "schema_or_data_contract_change",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.95
+      },
+      {
+        "id": "H2",
+        "statement": "Schema registry or contract version mismatch",
+        "failure_class": "schema_or_data_contract_change",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      },
+      {
+        "id": "H3",
+        "statement": "Upstream task or sensor failure cascading downstream",
+        "failure_class": "data_pipeline_failure",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 5 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      },
+      {
+        "id": "H4",
+        "statement": "Recent DAG or orchestration config deployment",
+        "failure_class": "data_pipeline_failure",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 5 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      }
+    ],
+    "falsification_receipt": {
+      "runner_up_hypothesis": "Upstream task or sensor failure cascading downstream",
+      "disproving_evidence_id": "EV-GIT-001",
+      "disproving_metric": "No corroborating telemetry found across 5 retrieved spans",
+      "evidence_bundle_sha256": "4e0289c8f7475a009be6ed541d86c0b1f979c0fe2da672cb66e422ac2d0e3bd4"
+    },
+    "rca_status": "DIAGNOSED",
+    "root_causes": [
+      "Upstream producer commit altered column name or data type",
+      "Schema registry or contract version mismatch"
+    ],
+    "what_went_wrong": "Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+    "where_it_occurred": "table:analytics_daily_orders",
+    "why_it_happened": "Upstream producer commit altered column name or data type; Schema registry or contract version mismatch",
+    "causal_chain": [
+      "EV-GIT-001 (Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer)",
+      "EV-GIT-002 (Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer)",
+      "EV-METRIC-002 (Metric metric anomalous at value None)",
+      "EV-LOG-002 (Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5)",
+      "EV-LOG-003 (Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5)"
+    ],
+    "confirmed_findings": [
+      {
+        "claim": "Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+        "evidence_ids": [
+          "EV-GIT-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Git commit a1b2c3d: feat(contract): rename total_amt -> gross_amount in raw_orders producer",
+        "evidence_ids": [
+          "EV-GIT-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_ingest: Schema v2 active on raw_orders: column total_amt replaced by gross_amount",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_transform: OperationalError: no such column: total_amt in sql/orders_transform.sql:5",
+        "evidence_ids": [
+          "EV-LOG-003"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [
+      "Missing corroborating evidence for modality: graph",
+      "Missing corroborating evidence for modality: pipeline_runs",
+      "Missing corroborating evidence for modality: schema"
+    ],
+    "confidence_level": "MEDIUM",
+    "confidence_score": 0.7,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "PARTIAL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L44",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "Freshness SLA violation: no new partition since 01:00Z",
+        "sha256": "a6f607d303d9d8592fa7fac29c12e8210681b4ed1b76a3522fb3a7f96f622e3b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "be1b442625d5c1163170939b259b03fb7c81aa77d600743eaf732ca224a350e6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "116ea28ecc7c89e34e58f5cca7dbb72e723f32266943b2a4fb0285f86aff6715",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b724db94dfd34a4501837d6dc7aad32463ce30ea4251647a4a1ad4c98034626c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "846eee279ce2b7b2925064607f8d09f0401f209e793de069dffb1395469fb5b6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "baa5a2d053f7f4f602af25f93c7c33e4b55aac5bf997037cba422195bbb65722",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "dce536d03aa4e549f5e33f9f2b7f661688e8fc8616babee43f24ef75456b3c4a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3ec0a64f52bf6e91580449352fe81610e3cd0b0de6858f17dd3e4cb6837ca049",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "dce536d03aa4e549f5e33f9f2b7f661688e8fc8616babee43f24ef75456b3c4a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3ec0a64f52bf6e91580449352fe81610e3cd0b0de6858f17dd3e4cb6837ca049",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "baa5a2d053f7f4f602af25f93c7c33e4b55aac5bf997037cba422195bbb65722",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "8b49d6cc8baba11e0c73bb93bc5dc3179d2931d81f1f5930ef0aedc59b7ed6a3",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "dce536d03aa4e549f5e33f9f2b7f661688e8fc8616babee43f24ef75456b3c4a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3ec0a64f52bf6e91580449352fe81610e3cd0b0de6858f17dd3e4cb6837ca049",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "baa5a2d053f7f4f602af25f93c7c33e4b55aac5bf997037cba422195bbb65722",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "dce536d03aa4e549f5e33f9f2b7f661688e8fc8616babee43f24ef75456b3c4a",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3ec0a64f52bf6e91580449352fe81610e3cd0b0de6858f17dd3e4cb6837ca049",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L20",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "baa5a2d053f7f4f602af25f93c7c33e4b55aac5bf997037cba422195bbb65722",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-005",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-005:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 3,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-02-schema-rename/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-02-schema-rename/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-02-schema-rename/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "CODE_PATCH",
+    "target_component": "table:analytics_daily_orders",
+    "proposed_change": "PROPOSED (NOT APPLIED) — Minimal compatibility alias in SQL transform:\n```sql\nSELECT\n    order_id,\n    customer_id,\n    substr(order_ts, 1, 10) AS order_date,\n    gross_amount AS total_amt_usd,\n    shipping_zone\nFROM raw_orders\nWHERE status != 'CANCELLED';\n```",
+    "justification": "Restores downstream schema compatibility without breaking consumers. Root cause: Upstream producer commit altered column name or data type; Schema registry or contract version mismatch",
+    "risks": [
+      "Verify gross_amount semantic equivalence with prior total_amt (tax/discount inclusion).",
+      "Downstream backfill may be required for skipped partitions."
+    ],
+    "impacted_components": [
+      "table:analytics_daily_orders"
+    ],
+    "validation_approach": "Run sqlglot AST parse + read-only SQLite EXPLAIN QUERY PLAN and staging row-count/sum parity check.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      }
+    },
+    "rollback_plan": "Revert compatibility alias in table:analytics_daily_orders or coordinate upstream producer rollback.",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

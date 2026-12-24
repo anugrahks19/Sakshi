@@ -1,0 +1,673 @@
+{
+  "incident_id": "inc-04-gcp-quota",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/04_cloud_service_misconfig/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "pipeline:orders_transform",
+  "origin_candidates": [
+    "pipeline:orders_transform"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-04-gcp-quota",
+    "scenario_tag": "04_cloud_service_misconfig",
+    "title": "BigQuery slot quota exhaustion stalling orders_transform",
+    "alerts": [
+      {
+        "alert_id": "ALT-401",
+        "utc_ts": "2026-12-23T02:20:00Z",
+        "component": "pipeline:orders_transform",
+        "signal": "Query execution timeout (>300s) on BigQuery reservation"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:18:44Z",
+        "level": "ERROR",
+        "service": "orders_transform",
+        "msg": "403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:18:00Z",
+        "component": "gcp:bigquery_slots",
+        "latency_p95_ms": 305000,
+        "error_rate": 0.92
+      }
+    ],
+    "git_diff": {
+      "commit_sha": "d442e108f901",
+      "utc_ts": "2026-12-23T01:50:00Z",
+      "author": "<REDACTED_EMAIL_1>",
+      "message": "chore: test eu-west1 region routing in pipeline_config.yaml",
+      "file": "config/pipeline_config.yaml",
+      "diff": "-region: us-central1\n+region: eu-west1\n"
+    },
+    "cloud_status": {
+      "service": "bigquery",
+      "region": "eu-west1",
+      "status": "DEGRADED",
+      "detail": "Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50"
+    }
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "cloud_service_degradation",
+  "playbooks_used": [
+    "04_cloud_service.yaml",
+    "03_sql_transformation.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "pipeline:orders_transform"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Provider-side regional incident or control-plane degradation",
+      "failure_class": "cloud_service_degradation",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Project quota or concurrency limit saturation",
+      "failure_class": "cloud_service_degradation",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "Recent SQL transformation commit introduced syntax or logic defect",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Unexpected input value triggered runtime cast or arithmetic error",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "check_cloud_status",
+    "read_config",
+    "git_log_diff",
+    "inspect_schema_dq",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 43,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L43",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "Query execution timeout (>300s) on BigQuery reservation",
+        "sha256": "138ef16fce962e86f269a43fa51017f141505d244e9fdf655b96b16654e2dc04",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-401\",\n      \"component\": \"pipeline:orders_transform\",\n      \"signal\": \"Query execution timeout (>300s) on BigQuery reservation\",\n      \"utc_ts\": \"2026-12-23T02:20:00Z\"\n    }\n  ],\n  \"cloud_status\": {\n    \"detail\": \"Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50\",\n    \"region\": \"eu-west1\",\n    \"service\": \"bigquery\",\n    \"status\": \"DEGRADED\"\n  },\n  \"git_diff\": {\n    \"author\": \"<REDACTED_EMAIL_1>\",\n    \"commit_sha\": \"d442e108f901\",\n    \"diff\": \"-region: us-central1\\n+region: eu-west1\\n\",\n    \"file\": \"config/pipeline_config.yaml\",\n    \"message\": \"chore: test eu-west1 region routing in pipeline_config.yaml\",\n    \"utc_ts\": \"2026-12-23T01:50:00Z\"\n  },\n  \"incident_id\": \"inc-04-gcp-quota\",\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)\",\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:18:44Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"gcp:bigquery_slots\",\n      \"error_rate\": 0.92,\n      \"latency_p95_ms\": 305000,\n      \"utc_ts\": \"2026-12-23T02:18:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"04_cloud_service_misconfig\",\n  \"title\": \"BigQuery slot quota exhaustion stalling orders_transform\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "86a188a8cbdad123bed04dba5296f215bc66cb6e43f02979ad638c9340817ada",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_transform\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0e4ac09029bf7a3e920e5115b41653a6cb822fe1a771555007c16d4809602175",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_transform\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "bc3b4e8bbab5231b85d98edf758c9c6d6d559280b87b0e4570d8cc2919d59d20",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"*\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"gcp:bigquery_slots\",\n      \"error_rate\": 0.92,\n      \"latency_p95_ms\": 305000,\n      \"utc_ts\": \"2026-12-23T02:18:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "fc8690276b17dc1d51bf37614554e0c04ba7667194f7602fee41df1e821cc718",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"pipeline:orders_transform\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7fc29072bcce0767582f3b638e25f91aea74e7e81a95049172b7f1f349127c80",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:18:44Z\"\n    }\n  ],\n  \"service\": \"pipeline:orders_transform\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L11",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "d7e2d5a11d5439c85647a44f7c049340690676d22c1fc4ae115d73d7b3498da0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": [\n    {\n      \"detail\": \"Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50\",\n      \"region\": \"eu-west1\",\n      \"service\": \"bigquery\",\n      \"status\": \"DEGRADED\"\n    }\n  ]\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "90e8f7c1bb1867785595a3ca5c8416303a2aac4b68366d520033fc33bbf7ffe7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_transform.yaml\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "42343cd3fd27265a1085aa6533fe6393ab4dea0aa8c6bd554fe55a883ea3ffb0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"d442e108f901\",\n      \"diff\": \"-region: us-central1\\n+region: eu-west1\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"chore: test eu-west1 region routing in pipeline_config.yaml\",\n      \"sha\": \"d442e108f901\",\n      \"utc_ts\": \"2026-12-23T01:50:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "84b20a37800f24a98c6151b548b694dd95e5a30d35b30e692083f91c67a5e675",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_transform\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L11",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "d7e2d5a11d5439c85647a44f7c049340690676d22c1fc4ae115d73d7b3498da0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": [\n    {\n      \"detail\": \"Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50\",\n      \"region\": \"eu-west1\",\n      \"service\": \"bigquery\",\n      \"status\": \"DEGRADED\"\n    }\n  ]\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0e4ac09029bf7a3e920e5115b41653a6cb822fe1a771555007c16d4809602175",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_transform\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1ae2e9c4d018f8711ff08a8d96213d6cf5271fd9cd144e6b4ce437878771f776",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:18:44Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "90e8f7c1bb1867785595a3ca5c8416303a2aac4b68366d520033fc33bbf7ffe7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_transform.yaml\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "42343cd3fd27265a1085aa6533fe6393ab4dea0aa8c6bd554fe55a883ea3ffb0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"d442e108f901\",\n      \"diff\": \"-region: us-central1\\n+region: eu-west1\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"chore: test eu-west1 region routing in pipeline_config.yaml\",\n      \"sha\": \"d442e108f901\",\n      \"utc_ts\": \"2026-12-23T01:50:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "84b20a37800f24a98c6151b548b694dd95e5a30d35b30e692083f91c67a5e675",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_transform\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "321833a08f4853b857c234327d56623adcfe34333bf571bde6b3474ce3e998e0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"cloud_service_degradation pipeline:orders_transform\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L11",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "d7e2d5a11d5439c85647a44f7c049340690676d22c1fc4ae115d73d7b3498da0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": [\n    {\n      \"detail\": \"Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50\",\n      \"region\": \"eu-west1\",\n      \"service\": \"bigquery\",\n      \"status\": \"DEGRADED\"\n    }\n  ]\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0e4ac09029bf7a3e920e5115b41653a6cb822fe1a771555007c16d4809602175",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_transform\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1ae2e9c4d018f8711ff08a8d96213d6cf5271fd9cd144e6b4ce437878771f776",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:18:44Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "90e8f7c1bb1867785595a3ca5c8416303a2aac4b68366d520033fc33bbf7ffe7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_transform.yaml\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "42343cd3fd27265a1085aa6533fe6393ab4dea0aa8c6bd554fe55a883ea3ffb0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"d442e108f901\",\n      \"diff\": \"-region: us-central1\\n+region: eu-west1\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"chore: test eu-west1 region routing in pipeline_config.yaml\",\n      \"sha\": \"d442e108f901\",\n      \"utc_ts\": \"2026-12-23T01:50:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "84b20a37800f24a98c6151b548b694dd95e5a30d35b30e692083f91c67a5e675",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_transform\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L11",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "d7e2d5a11d5439c85647a44f7c049340690676d22c1fc4ae115d73d7b3498da0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": [\n    {\n      \"detail\": \"Reservation quota exceeded: requested 500 slots, region eu-west1 cap is 50\",\n      \"region\": \"eu-west1\",\n      \"service\": \"bigquery\",\n      \"status\": \"DEGRADED\"\n    }\n  ]\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-005",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-005:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0e4ac09029bf7a3e920e5115b41653a6cb822fe1a771555007c16d4809602175",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_transform\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1ae2e9c4d018f8711ff08a8d96213d6cf5271fd9cd144e6b4ce437878771f776",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:18:44Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "90e8f7c1bb1867785595a3ca5c8416303a2aac4b68366d520033fc33bbf7ffe7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_transform.yaml\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "42343cd3fd27265a1085aa6533fe6393ab4dea0aa8c6bd554fe55a883ea3ffb0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"d442e108f901\",\n      \"diff\": \"-region: us-central1\\n+region: eu-west1\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"chore: test eu-west1 region routing in pipeline_config.yaml\",\n      \"sha\": \"d442e108f901\",\n      \"utc_ts\": \"2026-12-23T01:50:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "84b20a37800f24a98c6151b548b694dd95e5a30d35b30e692083f91c67a5e675",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:orders_transform\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

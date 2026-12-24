@@ -1,0 +1,15 @@
+{
+  "incident_id": "inc-12-weak-evidence",
+  "scenario_tag": "12_weak_evidence",
+  "title": "Downstream KPI dip reported with missing logs and unscraped metrics",
+  "alerts": [
+    {
+      "alert_id": "ALT-1201",
+      "utc_ts": "2026-12-23T03:00:00Z",
+      "component": "dashboard:exec_revenue",
+      "signal": "Manual ticket: Executive dashboard numbers look slightly lower than expected"
+    }
+  ],
+  "logs": [],
+  "metrics": []
+}

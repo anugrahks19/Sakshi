@@ -1,0 +1,2 @@
+{"utc_ts": "2026-12-23T02:00:04Z", "level": "ERROR", "service": "iam_auth", "msg": "TokenExpiredError: ingest-sa@demo.iam.gserviceaccount.com credential expired at 2026-12-23T00:00:00Z (Bearer eyJhbGciOiJIUzI1NiJ9.FAKE_SECRET_TOKEN.SIG)"}
+{"utc_ts": "2026-12-23T02:00:05Z", "level": "ERROR", "service": "orders_ingest", "msg": "PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders"}

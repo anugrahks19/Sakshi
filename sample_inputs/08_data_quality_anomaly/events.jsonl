@@ -1,0 +1,1 @@
+{"utc_ts": "2026-12-23T02:25:00Z", "level": "WARN", "service": "orders_ingest", "msg": "Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS"}

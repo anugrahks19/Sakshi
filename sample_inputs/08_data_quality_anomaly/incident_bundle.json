@@ -1,0 +1,30 @@
+{
+  "incident_id": "inc-08-dq-null-spike",
+  "scenario_tag": "08_data_quality_anomaly",
+  "title": "Silent data quality degradation: 38% NULL customer_id in raw_orders",
+  "alerts": [
+    {
+      "alert_id": "ALT-801",
+      "utc_ts": "2026-12-23T02:30:00Z",
+      "component": "table:raw_orders",
+      "signal": "Data quality breach: customer_id null_rate=0.38 (baseline 0.00) and 140 duplicate order_ids"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:25:00Z",
+      "level": "WARN",
+      "service": "orders_ingest",
+      "msg": "Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:25:00Z",
+      "component": "table:raw_orders",
+      "error_rate": 0.0,
+      "rows_processed": 1310,
+      "null_rate_customer_id": 0.38
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:35:00Z",
+    "component": "pipeline:orders_transform",
+    "clock_skew_sec": 3600,
+    "negative_duration_rows": 412
+  }
+]

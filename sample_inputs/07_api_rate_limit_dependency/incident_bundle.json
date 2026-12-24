@@ -1,0 +1,36 @@
+{
+  "incident_id": "inc-07-api-429",
+  "scenario_tag": "07_api_rate_limit_dependency",
+  "title": "Orders API failing with upstream 429 Too Many Requests",
+  "alerts": [
+    {
+      "alert_id": "ALT-701",
+      "utc_ts": "2026-12-23T02:22:00Z",
+      "component": "service:orders_api",
+      "signal": "5xx error rate spiked to 42% (baseline 0.2%)"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:20:11Z",
+      "level": "ERROR",
+      "service": "orders_api",
+      "msg": "Upstream api:shipping_rates returned HTTP 429 Too Many Requests (Retry-After: 60)"
+    },
+    {
+      "utc_ts": "2026-12-23T02:20:12Z",
+      "level": "WARN",
+      "service": "orders_api",
+      "msg": "Immediate retry loop triggered; retry_backoff_sec=0"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:20:00Z",
+      "component": "service:orders_api",
+      "api_429_rate": 0.42,
+      "latency_p95_ms": 2840,
+      "error_rate": 0.42
+    }
+  ]
+}

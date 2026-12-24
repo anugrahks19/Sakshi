@@ -1,0 +1,15 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:03:00Z",
+    "component": "pipeline:orders_ingest",
+    "memory_util_pct": 99.6,
+    "error_rate": 1.0,
+    "rows_processed": 0
+  },
+  {
+    "utc_ts": "2026-12-23T02:15:00Z",
+    "component": "table:analytics_daily_orders",
+    "freshness_lag_sec": 2760,
+    "error_rate": 0.0
+  }
+]

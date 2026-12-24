@@ -1,0 +1,663 @@
+{
+  "level1": {
+    "incident_id": "inc-06-k8s-oom",
+    "summary": "[SEV2] infra_or_config_change on k8s:orders-transform-worker: Recent infrastructure or config commit altered limits, endpoints, or flags; Container/pod resource limit triggered OOMKill or CPU throttling",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-06-k8s-oom",
+      "scenario_tag": "06_infra_config_drift",
+      "title": "orders-transform-worker CrashLoopBackOff (OOMKilled)",
+      "alerts": [
+        {
+          "alert_id": "ALT-601",
+          "utc_ts": "2026-12-23T02:14:00Z",
+          "component": "k8s:orders-transform-worker",
+          "signal": "Pod restart count=6 in 10m (OOMKilled)"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:10:22Z",
+          "level": "ERROR",
+          "service": "k8s",
+          "msg": "Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:10:00Z",
+          "component": "k8s:orders-transform-worker",
+          "memory_util_pct": 100.0,
+          "error_rate": 0.85
+        }
+      ],
+      "git_diff": {
+        "commit_sha": "e991a032c771",
+        "utc_ts": "2026-12-23T01:58:00Z",
+        "author": "<REDACTED_EMAIL_1>",
+        "message": "chore(k8s): rightsize worker memory limit",
+        "file": "config/k8s_deployment.yaml",
+        "diff": "-              memory: 2Gi\n+              memory: 256Mi\n"
+      }
+    },
+    "is_real_incident": true,
+    "false_alarm_evidence_refs": [],
+    "failure_class": "infra_or_config_change",
+    "playbooks_used": [
+      "06_infra_config.yaml",
+      "03_sql_transformation.yaml"
+    ],
+    "severity": "SEV2",
+    "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+    "affected_components": [
+      "k8s:orders-transform-worker"
+    ],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [
+      {
+        "utc_ts": "2026-12-23T01:58:00Z",
+        "event": "Git commit e991a03: chore(k8s): rightsize worker memory limit",
+        "evidence_id": "EV-GIT-001"
+      },
+      {
+        "utc_ts": "2026-12-23T01:58:00Z",
+        "event": "Git commit e991a03: chore(k8s): rightsize worker memory limit",
+        "evidence_id": "EV-GIT-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:22Z",
+        "event": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_id": "EV-LOG-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:22Z",
+        "event": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_id": "EV-LOG-003"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:22Z",
+        "event": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_id": "EV-LOG-004"
+      }
+    ],
+    "evaluated_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Recent infrastructure or config commit altered limits, endpoints, or flags",
+        "failure_class": "infra_or_config_change",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.65
+      },
+      {
+        "id": "H2",
+        "statement": "Container/pod resource limit triggered OOMKill or CPU throttling",
+        "failure_class": "infra_or_config_change",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      },
+      {
+        "id": "H3",
+        "statement": "Recent SQL transformation commit introduced syntax or logic defect",
+        "failure_class": "sql_or_transformation_error",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.65
+      },
+      {
+        "id": "H4",
+        "statement": "Unexpected input value triggered runtime cast or arithmetic error",
+        "failure_class": "sql_or_transformation_error",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      }
+    ],
+    "falsification_receipt": null,
+    "rca_status": "DIAGNOSED",
+    "root_causes": [
+      "Recent infrastructure or config commit altered limits, endpoints, or flags",
+      "Container/pod resource limit triggered OOMKill or CPU throttling",
+      "Recent SQL transformation commit introduced syntax or logic defect",
+      "Unexpected input value triggered runtime cast or arithmetic error"
+    ],
+    "what_went_wrong": "Git commit e991a03: chore(k8s): rightsize worker memory limit",
+    "where_it_occurred": "k8s:orders-transform-worker",
+    "why_it_happened": "Recent infrastructure or config commit altered limits, endpoints, or flags; Container/pod resource limit triggered OOMKill or CPU throttling",
+    "causal_chain": [
+      "EV-GIT-001 (Git commit e991a03: chore(k8s): rightsize worker memory limit)",
+      "EV-GIT-002 (Git commit e991a03: chore(k8s): rightsize worker memory limit)",
+      "EV-METRIC-001 (Metric metric anomalous at value None)",
+      "EV-METRIC-002 (Metric metric anomalous at value None)",
+      "EV-LOG-002 (Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi))"
+    ],
+    "confirmed_findings": [
+      {
+        "claim": "Git commit e991a03: chore(k8s): rightsize worker memory limit",
+        "evidence_ids": [
+          "EV-GIT-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Git commit e991a03: chore(k8s): rightsize worker memory limit",
+        "evidence_ids": [
+          "EV-GIT-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_ids": [
+          "EV-LOG-003"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on k8s: Pod orders-transform-worker-7b9c terminated: OOMKilled (limit=256Mi, peak=612Mi)",
+        "evidence_ids": [
+          "EV-LOG-004"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [
+      "Missing corroborating evidence for modality: config",
+      "Missing corroborating evidence for modality: pipeline_runs"
+    ],
+    "confidence_level": "HIGH",
+    "confidence_score": 0.81,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "PARTIAL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L37",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "Pod restart count=6 in 10m (OOMKilled)",
+        "sha256": "3c53ffda8c93929b13d8d9058314a6d42529abe2b6db801c655059ff8d484c3c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "201fadcf49cf0803cdf99c005684c9a511eafff409b75a00f4a5ad1c30e3f374",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2b30d31caee57e76cef7088b13e070019a8ef2a96a52e42c2da1747b7413e1f2",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2ae3954c2df03e9d0acb2bfa3ae8641f2639ce1fd6604e2e33ac5ddafde802dc",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1ee72f709814e25f77ab71968477e6c2027ce6cb51a52390eb1d699afb4851db",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0b461eba683c8f33dee378008687fe76a0df78a9702af12449040406d11f5f0f",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3205191a4b5fc91583c2aa8a0904f2a0d19cf78acd8600123ffd8cce4a896329",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "230184ce4cbdce794ae42bef32f44f5d92c8b083ab8272c27ad5643069695f7c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cf242ad967a1be9bbf3eee6628f5e581676d8fa9ed14cfd68ca4cce8f6660e44",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3205191a4b5fc91583c2aa8a0904f2a0d19cf78acd8600123ffd8cce4a896329",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "230184ce4cbdce794ae42bef32f44f5d92c8b083ab8272c27ad5643069695f7c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2b30d31caee57e76cef7088b13e070019a8ef2a96a52e42c2da1747b7413e1f2",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0b461eba683c8f33dee378008687fe76a0df78a9702af12449040406d11f5f0f",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cf242ad967a1be9bbf3eee6628f5e581676d8fa9ed14cfd68ca4cce8f6660e44",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "db054f29d1bf8f1e52045e5453715ad3db4c7b73efc5d5c7720710aff409455d",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3205191a4b5fc91583c2aa8a0904f2a0d19cf78acd8600123ffd8cce4a896329",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "230184ce4cbdce794ae42bef32f44f5d92c8b083ab8272c27ad5643069695f7c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2b30d31caee57e76cef7088b13e070019a8ef2a96a52e42c2da1747b7413e1f2",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0b461eba683c8f33dee378008687fe76a0df78a9702af12449040406d11f5f0f",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cf242ad967a1be9bbf3eee6628f5e581676d8fa9ed14cfd68ca4cce8f6660e44",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3205191a4b5fc91583c2aa8a0904f2a0d19cf78acd8600123ffd8cce4a896329",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "230184ce4cbdce794ae42bef32f44f5d92c8b083ab8272c27ad5643069695f7c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "2b30d31caee57e76cef7088b13e070019a8ef2a96a52e42c2da1747b7413e1f2",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "0b461eba683c8f33dee378008687fe76a0df78a9702af12449040406d11f5f0f",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cf242ad967a1be9bbf3eee6628f5e581676d8fa9ed14cfd68ca4cce8f6660e44",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "k8s:orders-transform-worker"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 3,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-06-k8s-oom/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-06-k8s-oom/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-06-k8s-oom/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "CONFIG_CHANGE",
+    "target_component": "k8s:orders-transform-worker",
+    "proposed_change": "PROPOSED (NOT APPLIED) — Restore baseline resource/region configuration:\n```yaml\npipeline: orders_transform\nregion: us-central1\nbigquery_slots: 500\ntimeout_sec: 300\nbatch_size: 1000\nretry_backoff_sec: 5\n```",
+    "justification": "Eliminates configuration drift/resource exhaustion identified in Level 1. Root cause: Recent infrastructure or config commit altered limits, endpoints, or flags; Container/pod resource limit triggered OOMKill or CPU throttling",
+    "risks": [
+      "Verify cluster/quota capacity in us-central1 before applying."
+    ],
+    "impacted_components": [
+      "k8s:orders-transform-worker"
+    ],
+    "validation_approach": "Run YAML schema lint + dry-run config diff against last known-good commit.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      },
+      "yaml_config": {
+        "validator": "yaml_config",
+        "status": "PASS",
+        "kind": "generic_config",
+        "errors": []
+      }
+    },
+    "rollback_plan": "Revert k8s:orders-transform-worker to previous Git revision.",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

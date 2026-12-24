@@ -1,0 +1,35 @@
+{
+  "incident_id": "inc-05-iam-expired",
+  "scenario_tag": "05_auth_iam_connectivity",
+  "title": "Ingestion failing with 401/403 IAM token expiry",
+  "alerts": [
+    {
+      "alert_id": "ALT-501",
+      "utc_ts": "2026-12-23T02:05:00Z",
+      "component": "pipeline:orders_ingest",
+      "signal": "HTTP 403 PermissionDenied writing to raw_orders"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:00:04Z",
+      "level": "ERROR",
+      "service": "iam_auth",
+      "msg": "TokenExpiredError: ingest-sa@demo.iam.gserviceaccount.com credential expired at 2026-12-23T00:00:00Z (Bearer eyJhbGciOiJIUzI1NiJ9.FAKE_SECRET_TOKEN.SIG)"
+    },
+    {
+      "utc_ts": "2026-12-23T02:00:05Z",
+      "level": "ERROR",
+      "service": "orders_ingest",
+      "msg": "PermissionDenied: missing roles/bigquery.dataEditor on dataset:raw_orders"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:00:00Z",
+      "component": "pipeline:orders_ingest",
+      "error_rate": 1.0,
+      "rows_processed": 0
+    }
+  ]
+}

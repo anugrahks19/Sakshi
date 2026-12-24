@@ -1,0 +1,26 @@
+{
+  "incident_id": "inc-05-iam-expired",
+  "model_provider": "offline",
+  "model_id": "deterministic-local-v2.1",
+  "model_version": "2.1.0",
+  "temperature": 0.0,
+  "seed": 42,
+  "prompt_hash": "9ce652216d11c8a8",
+  "verifier_prompt_hash": "11883421c6cac108",
+  "tool_schema_hash": "0573bdb6d81a5485",
+  "total_wall_clock_sec": 0.16,
+  "model_invocations": 1,
+  "tool_calls": 27,
+  "input_tokens": 1583,
+  "cached_tokens": 0,
+  "output_tokens": 1,
+  "total_tokens": 1584,
+  "compute_utilization": {
+    "cpu_user_sec": 1.182,
+    "cpu_sys_sec": 0.5695,
+    "max_rss_kb": 54020
+  },
+  "external_services_used": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null
+}

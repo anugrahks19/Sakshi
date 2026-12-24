@@ -1,0 +1,2 @@
+{"utc_ts": "2026-12-23T02:05:11Z", "level": "ERROR", "service": "orders_transform", "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"}
+{"utc_ts": "2026-12-23T02:05:12Z", "level": "WARN", "service": "orders_ingest", "msg": "Schema v2 active on raw_orders: column total_amt replaced by gross_amount"}

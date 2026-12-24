@@ -1,0 +1,595 @@
+{
+  "incident_id": "inc-08-dq-null-spike",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/08_data_quality_anomaly/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "table:raw_orders",
+  "origin_candidates": [
+    "table:raw_orders"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-08-dq-null-spike",
+    "scenario_tag": "08_data_quality_anomaly",
+    "title": "Silent data quality degradation: 38% NULL customer_id in raw_orders",
+    "alerts": [
+      {
+        "alert_id": "ALT-801",
+        "utc_ts": "2026-12-23T02:30:00Z",
+        "component": "table:raw_orders",
+        "signal": "Data quality breach: customer_id null_rate=0.38 (baseline 0.00) and 140 duplicate order_ids"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:25:00Z",
+        "level": "WARN",
+        "service": "orders_ingest",
+        "msg": "Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:25:00Z",
+        "component": "table:raw_orders",
+        "error_rate": 0.0,
+        "rows_processed": 1310,
+        "null_rate_customer_id": 0.38
+      }
+    ]
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "data_quality_source_condition",
+  "playbooks_used": [
+    "08_data_quality.yaml",
+    "04_cloud_service.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "table:raw_orders"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Upstream source emitted unexpected NULLs, duplicates, or malformed records",
+      "failure_class": "data_quality_source_condition",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Source feed drop or delayed partition caused volume collapse",
+      "failure_class": "data_quality_source_condition",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "Provider-side regional incident or control-plane degradation",
+      "failure_class": "cloud_service_degradation",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Project quota or concurrency limit saturation",
+      "failure_class": "cloud_service_degradation",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "inspect_schema_dq",
+    "check_cloud_status",
+    "read_config",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 39,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L30",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "Data quality breach: customer_id null_rate=0.38 (baseline 0.00) and 140 duplicate order_ids",
+        "sha256": "a26f40869161abc0d6716ce195fc3be6e5d8d35d435dda6576081799ceae1190",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-801\",\n      \"component\": \"table:raw_orders\",\n      \"signal\": \"Data quality breach: customer_id null_rate=0.38 (baseline 0.00) and 140 duplicate order_ids\",\n      \"utc_ts\": \"2026-12-23T02:30:00Z\"\n    }\n  ],\n  \"incident_id\": \"inc-08-dq-null-spike\",\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"table:raw_orders\",\n      \"error_rate\": 0.0,\n      \"null_rate_customer_id\": 0.38,\n      \"rows_processed\": 1310,\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"08_data_quality_anomaly\",\n  \"title\": \"Silent data quality degradation: 38% NULL customer_id in raw_orders\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9eddf0fe6b18ff78802bf84a337b1ec6ccb899bc00d8e980c3bf86715cfccf39",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:raw_orders\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9f86009cd36a7e20a3044b0c52f7801e04a2cdffcbb5b17bfee96764115d94a0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:raw_orders\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"table:raw_orders\",\n      \"error_rate\": 0.0,\n      \"null_rate_customer_id\": 0.38,\n      \"rows_processed\": 1310,\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "8bd328f13d58e52fdef91f8040b88e0882ff7558a36d8953e5ab97bdd616a7be",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"table:raw_orders\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "80aef335acf0b490313160f75de3770c95a088c3c8c9dd59de3ad7cf3d3b9c20",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"logs\": [],\n  \"service\": \"table:raw_orders\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c0a5ea1b892d4b459a9ade126f31528718b098e6b11889a6764047b3b0ec77d0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f0c03ec3a8d181bb0bda208c70f7737ec2c72df993c813336899037d07616ba9",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"table:raw_orders\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "59a22241081b7251f6b5938980b9dc422414a361c40cd1e0adc311c105f91f69",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/table:raw_orders.yaml\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f0c03ec3a8d181bb0bda208c70f7737ec2c72df993c813336899037d07616ba9",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"table:raw_orders\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9f86009cd36a7e20a3044b0c52f7801e04a2cdffcbb5b17bfee96764115d94a0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:raw_orders\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"table:raw_orders\",\n      \"error_rate\": 0.0,\n      \"null_rate_customer_id\": 0.38,\n      \"rows_processed\": 1310,\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c0a5ea1b892d4b459a9ade126f31528718b098e6b11889a6764047b3b0ec77d0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "59a22241081b7251f6b5938980b9dc422414a361c40cd1e0adc311c105f91f69",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/table:raw_orders.yaml\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b36b0e625dd06c7e45b436c5c757dc7ae6b6db6113d954b961941330650eb324",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"data_quality_source_condition table:raw_orders\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f0c03ec3a8d181bb0bda208c70f7737ec2c72df993c813336899037d07616ba9",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"table:raw_orders\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9f86009cd36a7e20a3044b0c52f7801e04a2cdffcbb5b17bfee96764115d94a0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:raw_orders\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"table:raw_orders\",\n      \"error_rate\": 0.0,\n      \"null_rate_customer_id\": 0.38,\n      \"rows_processed\": 1310,\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c0a5ea1b892d4b459a9ade126f31528718b098e6b11889a6764047b3b0ec77d0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "59a22241081b7251f6b5938980b9dc422414a361c40cd1e0adc311c105f91f69",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/table:raw_orders.yaml\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f0c03ec3a8d181bb0bda208c70f7737ec2c72df993c813336899037d07616ba9",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"table:raw_orders\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9f86009cd36a7e20a3044b0c52f7801e04a2cdffcbb5b17bfee96764115d94a0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:raw_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:raw_orders\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"table:raw_orders\",\n      \"error_rate\": 0.0,\n      \"null_rate_customer_id\": 0.38,\n      \"rows_processed\": 1310,\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "c0a5ea1b892d4b459a9ade126f31528718b098e6b11889a6764047b3b0ec77d0",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Partner feed v3 emitted empty customer_id for guest checkouts; pipeline exited SUCCESS\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:25:00Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "59a22241081b7251f6b5938980b9dc422414a361c40cd1e0adc311c105f91f69",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/table:raw_orders.yaml\"\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

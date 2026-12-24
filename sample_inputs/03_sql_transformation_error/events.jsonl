@@ -1,0 +1,1 @@
+{"utc_ts": "2026-12-23T02:10:09Z", "level": "ERROR", "service": "daily_orders_agg", "msg": "SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6"}

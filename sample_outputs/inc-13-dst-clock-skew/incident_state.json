@@ -1,0 +1,524 @@
+{
+  "incident_id": "inc-13-dst-clock-skew",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/13_unseen_class_10/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "table:analytics_daily_orders",
+  "origin_candidates": [
+    "table:analytics_daily_orders"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-13-dst-clock-skew",
+    "scenario_tag": "13_unseen_class_10",
+    "title": "Unseen Class 10: DST timezone clock-skew causing negative delivery durations",
+    "alerts": [
+      {
+        "alert_id": "ALT-1301",
+        "utc_ts": "2026-12-23T02:40:00Z",
+        "component": "table:analytics_daily_orders",
+        "signal": "Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:35:00Z",
+        "level": "WARN",
+        "service": "orders_ingest",
+        "msg": "Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)"
+      },
+      {
+        "utc_ts": "2026-12-23T02:36:10Z",
+        "level": "WARN",
+        "service": "orders_transform",
+        "msg": "412 late-window events computed negative delivery_duration_sec=-3600"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:35:00Z",
+        "component": "pipeline:orders_transform",
+        "clock_skew_sec": 3600,
+        "negative_duration_rows": 412
+      }
+    ]
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "generic_fallback",
+  "playbooks_used": [
+    "00_generic_fallback.yaml"
+  ],
+  "playbook_confidence": 0.57,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "table:analytics_daily_orders"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Upstream dependency or recent change propagation",
+      "failure_class": "generic_fallback",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Resource saturation or infrastructure degradation",
+      "failure_class": "generic_fallback",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "git_log_diff",
+    "check_cloud_status",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 36,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L35",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift",
+        "sha256": "9ba8359e6955f2da0788aa43efbbdb2a8970a1d07b5a6e07af0443705f02a540",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-1301\",\n      \"component\": \"table:analytics_daily_orders\",\n      \"signal\": \"Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift\",\n      \"utc_ts\": \"2026-12-23T02:40:00Z\"\n    }\n  ],\n  \"incident_id\": \"inc-13-dst-clock-skew\",\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    },\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"412 late-window events computed negative delivery_duration_sec=-3600\",\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:36:10Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"clock_skew_sec\": 3600,\n      \"component\": \"pipeline:orders_transform\",\n      \"negative_duration_rows\": 412,\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"13_unseen_class_10\",\n  \"title\": \"Unseen Class 10: DST timezone clock-skew causing negative delivery durations\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "be1b442625d5c1163170939b259b03fb7c81aa77d600743eaf732ca224a350e6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:analytics_daily_orders\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:analytics_daily_orders\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4680cb8750c4f298f5bdb1c68c12384a230032ff605b41ecf090cb8936866835",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"*\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"clock_skew_sec\": 3600,\n      \"component\": \"pipeline:orders_transform\",\n      \"negative_duration_rows\": 412,\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b724db94dfd34a4501837d6dc7aad32463ce30ea4251647a4a1ad4c98034626c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"table:analytics_daily_orders\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "846eee279ce2b7b2925064607f8d09f0401f209e793de069dffb1395469fb5b6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"logs\": [],\n  \"service\": \"table:analytics_daily_orders\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    },\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"412 late-window events computed negative delivery_duration_sec=-3600\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:36:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_1>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_2>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    },\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"412 late-window events computed negative delivery_duration_sec=-3600\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:36:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:analytics_daily_orders\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_1>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_2>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "260e6665deca32fdb5990b2dac978a35a1793c7c5a5bf996ef74a2f6c80d41bc",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"generic_fallback table:analytics_daily_orders\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    },\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"412 late-window events computed negative delivery_duration_sec=-3600\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:36:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:analytics_daily_orders\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_1>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_2>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 2,\n  \"logs\": [\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:35:00Z\"\n    },\n    {\n      \"level\": \"WARN\",\n      \"msg\": \"412 late-window events computed negative delivery_duration_sec=-3600\",\n      \"occurrences\": 1,\n      \"service\": \"orders_transform\",\n      \"utc_ts\": \"2026-12-23T02:36:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-005",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-005:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"table:analytics_daily_orders\",\n  \"count\": 0,\n  \"metrics\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"output\": \"commit 37820f177703c6bd04c02be09c989c17954235de\\nAuthor: Sakshi Platform Bot <<REDACTED_EMAIL_1>>\\nDate:   Thu Dec 24 05:36:56 2026 +0000\\n\\n    feat: initialize orders analytics platform SQL, DAGs, configs, and IAM\\n---\\n app/orders_api.py               |  9 +++++++++\\n config/k8s_deployment.yaml      | 15 +++++++++++++++\\n config/pipeline_config.yaml     |  6 ++++++\\n dags/orders_pipeline_dag.py     | 13 +++++++++++++\\n iam/service_account_policy.json | 18 ++++++++++++++++++\\n sql/daily_orders_agg.sql        |  8 ++++++++\\n sql/orders_transform.sql        |  9 +++++++++\\n 7 files changed, 78 insertions(+)\\n\\ndiff --git a/app/orders_api.py b/app/orders_api.py\\nnew file mode 100644\\nindex 0000000..9229400\\n--- /dev/null\\n+++ b/app/orders_api.py\\n@@ -0,0 +1,9 @@\\n+\\\"\\\"\\\"Orders API service handler.\\\"\\\"\\\"\\n+\\n+def normalize_order_payload(payload: dict) -> dict:\\n+    zone = payload.get(\\\"shipping_zone\\\", \\\"UNKNOWN\\\")\\n+    return {\\n+        \\\"order_id\\\": payload[\\\"order_id\\\"],\\n+        \\\"total_amt\\\": float(payload[\\\"total_amt\\\"]),\\n+        \\\"shipping_zone\\\": zone,\\n+    }\\ndiff --git a/config/k8s_deployment.yaml b/config/k8s_deployment.yaml\\nnew file mode 100644\\nindex 0000000..dc83e5c\\n--- /dev/null\\n+++ b/config/k8s_deployment.yaml\\n@@ -0,0 +1,15 @@\\n+apiVersion: apps/v1\\n+kind: Deployment\\n+metadata:\\n+  name: orders-transform-worker\\n+spec:\\n+  replicas: 2\\n+  template:\\n+    spec:\\n+      containers:\\n+        - name: worker\\n+          image: gcr.io/demo/orders-transform:1.4.0\\n+          resources:\\n+            limits:\\n+              memory: 2Gi\\n+              cpu: '1'\\ndiff --git a/config/pipeline_config.yaml b/config/pipeline_config.yaml\\nnew file mode 100644\\nindex 0000000..7f516a6\\n--- /dev/null\\n+++ b/config/pipeline_config.yaml\\n@@ -0,0 +1,6 @@\\n+pipeline: orders_transform\\n+region: us-central1\\n+bigquery_slots: 500\\n+timeout_sec: 300\\n+batch_size: 1000\\n+retry_backoff_sec: 5\\ndiff --git a/dags/orders_pipeline_dag.py b/dags/orders_pipeline_dag.py\\nnew file mode 100644\\nindex 0000000..69c662f\\n--- /dev/null\\n+++ b/dags/orders_pipeline_dag.py\\n@@ -0,0 +1,13 @@\\n+\\\"\\\"\\\"Airflow-style DAG definition for orders analytics pipeline.\\\"\\\"\\\"\\n+\\n+DAG_EDGES = [\\n+    (\\\"orders_ingest\\\", \\\"orders_transform\\\"),\\n+    (\\\"orders_transform\\\", \\\"daily_orders_agg\\\"),\\n+    (\\\"daily_orders_agg\\\", \\\"publish_exec_dashboard\\\"),\\n+]\\n+\\n+DEFAULT_ARGS = {\\n+    \\\"retries\\\": 2,\\n+    \\\"retry_delay_sec\\\": 60,\\n+    \\\"sla_minutes\\\": 30,\\n+}\\ndiff --git a/iam/service_account_policy.json b/iam/service_account_policy.json\\nnew file mode 100644\\nindex 0000000..876f037\\n--- /dev/null\\n+++ b/iam/service_account_policy.json\\n@@ -0,0 +1,18 @@\\n+{\\n+  \\\"service_account\\\": \\\"<REDACTED_EMAIL_2>\\\",\\n+  \\\"bindings\\\": [\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataViewer\\\",\\n+      \\\"resource\\\": \\\"dataset:raw_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/bigquery.dataEditor\\\",\\n+      \\\"resource\\\": \\\"dataset:stg_orders\\\"\\n+    },\\n+    {\\n+      \\\"role\\\": \\\"roles/logging.logWriter\\\",\\n+      \\\"resource\\\": \\\"project:demo-analytics\\\"\\n+    }\\n+  ],\\n+  \\\"token_expiry_utc\\\": \\\"2027-01-31T00:00:00Z\\\"\\n+}\\n\\\\ No newline at end of file\\ndiff --git a/sql/daily_orders_agg.sql b/sql/daily_orders_agg.sql\\nnew file mode 100644\\nindex 0000000..bb6f0b3\\n--- /dev/null\\n+++ b/sql/daily_orders_agg.sql\\n@@ -0,0 +1,8 @@\\n+-- Daily orders executive aggregation\\n+SELECT\\n+    order_date,\\n+    COUNT(*) AS order_count,\\n+    SUM(total_amt_usd) AS gross_revenue_usd,\\n+    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+FROM stg_orders\\n+GROUP BY order_date;\\ndiff --git a/sql/orders_transform.sql b/sql/orders_transform.sql\\nnew file mode 100644\\nindex 0000000..4850311\\n--- /dev/null\\n+++ b/sql/orders_transform.sql\\n@@ -0,0 +1,9 @@\\n+-- Nightly orders staging transformation\\n+SELECT\\n+    order_id,\\n+    customer_id,\\n+    substr(order_ts, 1, 10) AS order_date,\\n+    total_amt AS total_amt_usd,\\n+    shipping_zone\\n+FROM raw_orders\\n+WHERE status != 'CANCELLED';\\n\",\n  \"ref\": \"HEAD~5..HEAD\",\n  \"returncode\": 0\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"service\": null,\n  \"statuses\": []\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

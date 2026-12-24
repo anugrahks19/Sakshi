@@ -1,0 +1,540 @@
+{
+  "incident_id": "inc-01-pipeline-stall",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/01_pipeline_failure/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "pipeline:orders_ingest",
+  "origin_candidates": [
+    "pipeline:orders_ingest",
+    "dashboard:exec_revenue"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-01-pipeline-stall",
+    "scenario_tag": "01_pipeline_failure",
+    "title": "Executive revenue dashboard stale >45m due to upstream pipeline crash",
+    "alerts": [
+      {
+        "alert_id": "ALT-101",
+        "utc_ts": "2026-12-23T02:15:00Z",
+        "component": "dashboard:exec_revenue",
+        "signal": "Data freshness SLA breached (lag=2760s > 1800s)",
+        "severity_hint": "high"
+      },
+      {
+        "alert_id": "ALT-102",
+        "utc_ts": "2026-12-23T02:06:10Z",
+        "component": "pipeline:orders_ingest",
+        "signal": "Task retry exhaustion (exit_code=137 OOMKilled)",
+        "severity_hint": "high"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:00:05Z",
+        "level": "INFO",
+        "service": "orders_ingest",
+        "msg": "Starting run-ing-100 batch_size=50000"
+      },
+      {
+        "utc_ts": "2026-12-23T02:03:18Z",
+        "level": "ERROR",
+        "service": "orders_ingest",
+        "msg": "MemoryError: container exceeded limit during JSON buffer load (exit_code=137)"
+      },
+      {
+        "utc_ts": "2026-12-23T02:06:10Z",
+        "level": "ERROR",
+        "service": "orders_ingest",
+        "msg": "Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:03:00Z",
+        "component": "pipeline:orders_ingest",
+        "memory_util_pct": 99.6,
+        "error_rate": 1.0,
+        "rows_processed": 0
+      },
+      {
+        "utc_ts": "2026-12-23T02:15:00Z",
+        "component": "table:analytics_daily_orders",
+        "freshness_lag_sec": 2760,
+        "error_rate": 0.0
+      }
+    ],
+    "git_diff": {
+      "commit_sha": "c1f8a21d9e04",
+      "utc_ts": "2026-12-23T01:45:00Z",
+      "author": "<REDACTED_EMAIL_1>",
+      "message": "perf: bump orders_ingest batch_size from 1000 to 50000",
+      "file": "config/pipeline_config.yaml",
+      "diff": "-batch_size: 1000\n+batch_size: 50000\n"
+    }
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "data_pipeline_failure",
+  "playbooks_used": [
+    "01_pipeline_failure.yaml",
+    "06_infra_config.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 2 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "pipeline:orders_ingest"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Upstream task or sensor failure cascading downstream",
+      "failure_class": "data_pipeline_failure",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Recent DAG or orchestration config deployment",
+      "failure_class": "data_pipeline_failure",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "Recent infrastructure or config commit altered limits, endpoints, or flags",
+      "failure_class": "infra_or_config_change",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Container/pod resource limit triggered OOMKill or CPU throttling",
+      "failure_class": "infra_or_config_change",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "git_log_diff",
+    "read_config",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 34,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L64",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "Data freshness SLA breached (lag=2760s > 1800s)",
+        "sha256": "e74a67b15ebfeb7e774d192f0bf1b096e73985b6e436c3142be0c8c27b6b8b58",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "dashboard:exec_revenue",
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-101\",\n      \"component\": \"dashboard:exec_revenue\",\n      \"severity_hint\": \"high\",\n      \"signal\": \"Data freshness SLA breached (lag=2760s > 1800s)\",\n      \"utc_ts\": \"2026-12-23T02:15:00Z\"\n    },\n    {\n      \"alert_id\": \"ALT-102\",\n      \"component\": \"pipeline:orders_ingest\",\n      \"severity_hint\": \"high\",\n      \"signal\": \"Task retry exhaustion (exit_code=137 OOMKilled)\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"git_diff\": {\n    \"author\": \"<REDACTED_EMAIL_1>\",\n    \"commit_sha\": \"c1f8a21d9e04\",\n    \"diff\": \"-batch_size: 1000\\n+batch_size: 50000\\n\",\n    \"file\": \"config/pipeline_config.yaml\",\n    \"message\": \"perf: bump orders_ingest batch_size from 1000 to 50000\",\n    \"utc_ts\": \"2026-12-23T01:45:00Z\"\n  },\n  \"incident_id\": \"inc-01-pipeline-stall\",\n  \"logs\": [\n    {\n      \"level\": \"INFO\",\n      \"msg\": \"Starting run-ing-100 batch_size=50000\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"MemoryError: container exceeded limit during JSON buffer load (exit_code=137)\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:03:18Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped\",\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"memory_util_pct\": 99.6,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:03:00Z\"\n    },\n    {\n      \"component\": \"table:analytics_daily_orders\",\n      \"error_rate\": 0.0,\n      \"freshness_lag_sec\": 2760,\n      \"utc_ts\": \"2026-12-23T02:15:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"01_pipeline_failure\",\n  \"title\": \"Executive revenue dashboard stale >45m due to upstream pipeline crash\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "4fdad04a9ad5006b544525919158996302ba8e814e086603d9c252223429007b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9a00ac93818f05f0ac52ccdf29ff4ba666b9e40f3a4d95aca629733f61d02881",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"memory_util_pct\": 99.6,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:03:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "cc46afdd59fc01871871a754e8d87002277808adba7d0755140e6336be8ac213",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"pipeline:orders_ingest\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L27",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f1851bc9ba4de675037eb3474032ff6a31267ec0016e64b63112498ca02d47d6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 3,\n  \"logs\": [\n    {\n      \"level\": \"INFO\",\n      \"msg\": \"Starting run-ing-100 batch_size=50000\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"MemoryError: container exceeded limit during JSON buffer load (exit_code=137)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:03:18Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"service\": \"pipeline:orders_ingest\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b9b25d6267e2c18abfb009fa6dd927cd01019a04b3efa24392bd72803dc14933",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"c1f8a21d9e04\",\n      \"diff\": \"-batch_size: 1000\\n+batch_size: 50000\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"perf: bump orders_ingest batch_size from 1000 to 50000\",\n      \"sha\": \"c1f8a21d9e04\",\n      \"utc_ts\": \"2026-12-23T01:45:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L27",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f987193cf81935a7aa8170d801a74d110a25a6265cb83fa605627a453f0dd331",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 3,\n  \"logs\": [\n    {\n      \"level\": \"INFO\",\n      \"msg\": \"Starting run-ing-100 batch_size=50000\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"MemoryError: container exceeded limit during JSON buffer load (exit_code=137)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:03:18Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9a00ac93818f05f0ac52ccdf29ff4ba666b9e40f3a4d95aca629733f61d02881",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"memory_util_pct\": 99.6,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:03:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b9b25d6267e2c18abfb009fa6dd927cd01019a04b3efa24392bd72803dc14933",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"c1f8a21d9e04\",\n      \"diff\": \"-batch_size: 1000\\n+batch_size: 50000\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"perf: bump orders_ingest batch_size from 1000 to 50000\",\n      \"sha\": \"c1f8a21d9e04\",\n      \"utc_ts\": \"2026-12-23T01:45:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "732a89ac787d47f86ce8a198d760dfab49df2c316aac6064e7ae6d36b328b370",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"data_pipeline_failure pipeline:orders_ingest\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L27",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f987193cf81935a7aa8170d801a74d110a25a6265cb83fa605627a453f0dd331",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 3,\n  \"logs\": [\n    {\n      \"level\": \"INFO\",\n      \"msg\": \"Starting run-ing-100 batch_size=50000\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"MemoryError: container exceeded limit during JSON buffer load (exit_code=137)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:03:18Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9a00ac93818f05f0ac52ccdf29ff4ba666b9e40f3a4d95aca629733f61d02881",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"memory_util_pct\": 99.6,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:03:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b9b25d6267e2c18abfb009fa6dd927cd01019a04b3efa24392bd72803dc14933",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"c1f8a21d9e04\",\n      \"diff\": \"-batch_size: 1000\\n+batch_size: 50000\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"perf: bump orders_ingest batch_size from 1000 to 50000\",\n      \"sha\": \"c1f8a21d9e04\",\n      \"utc_ts\": \"2026-12-23T01:45:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L27",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "f987193cf81935a7aa8170d801a74d110a25a6265cb83fa605627a453f0dd331",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 3,\n  \"logs\": [\n    {\n      \"level\": \"INFO\",\n      \"msg\": \"Starting run-ing-100 batch_size=50000\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:00:05Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"MemoryError: container exceeded limit during JSON buffer load (exit_code=137)\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:03:18Z\"\n    },\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"Max retries (2) exhausted for run-ing-100; downstream orders_transform skipped\",\n      \"occurrences\": 1,\n      \"service\": \"orders_ingest\",\n      \"utc_ts\": \"2026-12-23T02:06:10Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "9a00ac93818f05f0ac52ccdf29ff4ba666b9e40f3a4d95aca629733f61d02881",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_ingest"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:orders_ingest\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:orders_ingest\",\n      \"error_rate\": 1.0,\n      \"memory_util_pct\": 99.6,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:03:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b9b25d6267e2c18abfb009fa6dd927cd01019a04b3efa24392bd72803dc14933",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"c1f8a21d9e04\",\n      \"diff\": \"-batch_size: 1000\\n+batch_size: 50000\\n\",\n      \"file\": \"config/pipeline_config.yaml\",\n      \"message\": \"perf: bump orders_ingest batch_size from 1000 to 50000\",\n      \"sha\": \"c1f8a21d9e04\",\n      \"utc_ts\": \"2026-12-23T01:45:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "29b1182c0b93c50de50307343576d1163345f02c713c06af993b2903f3eb6737",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"content\": \"\",\n  \"exists\": false,\n  \"path\": \"configs/pipeline:orders_ingest.yaml\"\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

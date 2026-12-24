@@ -1,0 +1,567 @@
+{
+  "level1": {
+    "incident_id": "inc-13-dst-clock-skew",
+    "summary": "[SEV2] generic_fallback on table:analytics_daily_orders: Upstream dependency or recent change propagation",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-13-dst-clock-skew",
+      "scenario_tag": "13_unseen_class_10",
+      "title": "Unseen Class 10: DST timezone clock-skew causing negative delivery durations",
+      "alerts": [
+        {
+          "alert_id": "ALT-1301",
+          "utc_ts": "2026-12-23T02:40:00Z",
+          "component": "table:analytics_daily_orders",
+          "signal": "Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:35:00Z",
+          "level": "WARN",
+          "service": "orders_ingest",
+          "msg": "Worker host clock offset +3600s detected (America/New_York DST transition vs UTC)"
+        },
+        {
+          "utc_ts": "2026-12-23T02:36:10Z",
+          "level": "WARN",
+          "service": "orders_transform",
+          "msg": "412 late-window events computed negative delivery_duration_sec=-3600"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:35:00Z",
+          "component": "pipeline:orders_transform",
+          "clock_skew_sec": 3600,
+          "negative_duration_rows": 412
+        }
+      ]
+    },
+    "is_real_incident": true,
+    "false_alarm_evidence_refs": [],
+    "failure_class": "generic_fallback",
+    "playbooks_used": [
+      "00_generic_fallback.yaml"
+    ],
+    "severity": "SEV2",
+    "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+    "affected_components": [
+      "table:analytics_daily_orders"
+    ],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [
+      {
+        "utc_ts": "",
+        "event": "Recent code/config change",
+        "evidence_id": "EV-GIT-001"
+      },
+      {
+        "utc_ts": "",
+        "event": "Recent code/config change",
+        "evidence_id": "EV-GIT-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:35:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:36:10Z",
+        "event": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_id": "EV-LOG-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:36:10Z",
+        "event": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_id": "EV-LOG-003"
+      },
+      {
+        "utc_ts": "2026-12-23T02:36:10Z",
+        "event": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_id": "EV-LOG-004"
+      }
+    ],
+    "evaluated_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Upstream dependency or recent change propagation",
+        "failure_class": "generic_fallback",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-002"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.75
+      },
+      {
+        "id": "H2",
+        "statement": "Resource saturation or infrastructure degradation",
+        "failure_class": "generic_fallback",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 6 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      }
+    ],
+    "falsification_receipt": {
+      "runner_up_hypothesis": "Resource saturation or infrastructure degradation",
+      "disproving_evidence_id": "EV-GIT-001",
+      "disproving_metric": "No corroborating telemetry found across 6 retrieved spans",
+      "evidence_bundle_sha256": "ade61d9641e98a8b76fcb7a0a6c834d121b2b39d935bb3d7119476cd2ab87588"
+    },
+    "rca_status": "DIAGNOSED",
+    "root_causes": [
+      "Upstream dependency or recent change propagation"
+    ],
+    "what_went_wrong": "Recent code/config change",
+    "where_it_occurred": "table:analytics_daily_orders",
+    "why_it_happened": "Upstream dependency or recent change propagation",
+    "causal_chain": [
+      "EV-GIT-001 (Recent code/config change)",
+      "EV-GIT-002 (Recent code/config change)",
+      "EV-METRIC-002 (Metric metric anomalous at value None)",
+      "EV-LOG-002 (Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600)",
+      "EV-LOG-003 (Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600)"
+    ],
+    "confirmed_findings": [
+      {
+        "claim": "Recent code/config change",
+        "evidence_ids": [
+          "EV-GIT-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Recent code/config change",
+        "evidence_ids": [
+          "EV-GIT-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_ids": [
+          "EV-LOG-003"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_transform: 412 late-window events computed negative delivery_duration_sec=-3600",
+        "evidence_ids": [
+          "EV-LOG-004"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [
+      "Missing corroborating evidence for modality: graph"
+    ],
+    "confidence_level": "HIGH",
+    "confidence_score": 0.82,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "PARTIAL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L35",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "Anomaly: 412 orders show negative delivery_duration_sec (-3600s) after host NTP/DST drift",
+        "sha256": "9ba8359e6955f2da0788aa43efbbdb2a8970a1d07b5a6e07af0443705f02a540",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "be1b442625d5c1163170939b259b03fb7c81aa77d600743eaf732ca224a350e6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4680cb8750c4f298f5bdb1c68c12384a230032ff605b41ecf090cb8936866835",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b724db94dfd34a4501837d6dc7aad32463ce30ea4251647a4a1ad4c98034626c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "846eee279ce2b7b2925064607f8d09f0401f209e793de069dffb1395469fb5b6",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "260e6665deca32fdb5990b2dac978a35a1793c7c5a5bf996ef74a2f6c80d41bc",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-005",
+        "source": "query_logs",
+        "span_id": "EV-LOG-005:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b87bc9fd91dde60a50b553211acedda9ddbe7e0daa66a39bdfdd2d174d7588bb",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-005",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-005:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "198e3d98dd54aaa49eb2e614cfeaaef5c229f0d36dfe7270838d00e8ad83de77",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "table:analytics_daily_orders"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "213b993d59803f0e8b593877153f9a28b5eed6e2747d3afb26ad4d19864841e5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 3,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-13-dst-clock-skew/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-13-dst-clock-skew/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-13-dst-clock-skew/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "ESCALATE",
+    "target_component": "table:analytics_daily_orders",
+    "proposed_change": "PROPOSED (NOT APPLIED) — Escalate to domain on-call with verified causal chain for 'generic_fallback': Upstream dependency or recent change propagation. Coordinate targeted fix after verifying upstream/downstream blast radius.",
+    "justification": "Novel or compound failure class (generic_fallback) warrants human-reviewed remediation plan.",
+    "risks": [
+      "Unverified automated config changes on unseen failure classes risk widening blast radius."
+    ],
+    "impacted_components": [
+      "table:analytics_daily_orders"
+    ],
+    "validation_approach": "Confirm anomaly metrics return to 24h baseline in staging before production rollout.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      }
+    },
+    "rollback_plan": "No automated mutation proposed; maintain current read-only baseline until engineer sign-off.",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

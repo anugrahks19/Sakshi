@@ -1,0 +1,1 @@
+{"utc_ts": "2026-12-23T02:18:44Z", "level": "ERROR", "service": "orders_transform", "msg": "403 resourcesExceeded: BigQuery slot reservation exhausted in region eu-west1 (configured 50 slots)"}

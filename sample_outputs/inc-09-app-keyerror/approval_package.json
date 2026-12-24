@@ -1,0 +1,625 @@
+{
+  "level1": {
+    "incident_id": "inc-09-app-keyerror",
+    "summary": "[SEV2] framework_or_app_code_defect on service:orders_api: Recent code commit introduced unhandled exception or logic defect",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-09-app-keyerror",
+      "scenario_tag": "09_app_code_defect",
+      "title": "Orders API crashing with KeyError: 'shipping_zone'",
+      "alerts": [
+        {
+          "alert_id": "ALT-901",
+          "utc_ts": "2026-12-23T02:18:00Z",
+          "component": "service:orders_api",
+          "signal": "Unhandled KeyError exception rate 28% on POST /v1/orders"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:16:04Z",
+          "level": "ERROR",
+          "service": "orders_api",
+          "msg": "Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:16:00Z",
+          "component": "service:orders_api",
+          "error_rate": 0.28,
+          "latency_p95_ms": 510
+        }
+      ],
+      "git_diff": {
+        "commit_sha": "f3319b04d120",
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "author": "<REDACTED_EMAIL_1>",
+        "message": "refactor: strict shipping_zone lookup in orders_api.py",
+        "file": "app/orders_api.py",
+        "diff": "-    zone = payload.get(\"shipping_zone\", \"UNKNOWN\")\n+    zone = payload[\"shipping_zone\"]\n"
+      }
+    },
+    "is_real_incident": true,
+    "false_alarm_evidence_refs": [],
+    "failure_class": "framework_or_app_code_defect",
+    "playbooks_used": [
+      "09_app_code.yaml",
+      "07_api_rate_limits.yaml"
+    ],
+    "severity": "SEV2",
+    "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+    "affected_components": [
+      "service:orders_api"
+    ],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [
+      {
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "event": "Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py",
+        "evidence_id": "EV-GIT-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "event": "Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py",
+        "evidence_id": "EV-GIT-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:16:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:16:00Z",
+        "event": "Metric metric anomalous at value None",
+        "evidence_id": "EV-METRIC-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:16:04Z",
+        "event": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_id": "EV-LOG-001"
+      },
+      {
+        "utc_ts": "2026-12-23T02:16:04Z",
+        "event": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_id": "EV-LOG-002"
+      },
+      {
+        "utc_ts": "2026-12-23T02:16:04Z",
+        "event": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_id": "EV-LOG-003"
+      }
+    ],
+    "evaluated_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Recent code commit introduced unhandled exception or logic defect",
+        "failure_class": "framework_or_app_code_defect",
+        "status": "CONFIRMED",
+        "evidence_ids": [
+          "EV-GIT-001",
+          "EV-GIT-002",
+          "EV-LOG-001"
+        ],
+        "disproving_metric": null,
+        "disproving_evidence_id": null,
+        "score": 0.65
+      },
+      {
+        "id": "H2",
+        "statement": "Library or framework dependency upgrade broke API compatibility",
+        "failure_class": "framework_or_app_code_defect",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 7 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      },
+      {
+        "id": "H3",
+        "statement": "Traffic burst or retry storm exhausted API rate-limit quota (HTTP 429)",
+        "failure_class": "api_failures_rate_limits",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 7 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      },
+      {
+        "id": "H4",
+        "statement": "Upstream dependency latency spike caused cascading timeouts",
+        "failure_class": "api_failures_rate_limits",
+        "status": "REJECTED",
+        "evidence_ids": [],
+        "disproving_metric": "No corroborating telemetry found across 7 retrieved spans",
+        "disproving_evidence_id": "EV-GIT-001",
+        "score": 0.2
+      }
+    ],
+    "falsification_receipt": {
+      "runner_up_hypothesis": "Library or framework dependency upgrade broke API compatibility",
+      "disproving_evidence_id": "EV-GIT-001",
+      "disproving_metric": "No corroborating telemetry found across 7 retrieved spans",
+      "evidence_bundle_sha256": "25854a20aab0b296270d982a7a8bba3efc6f6f539a923907ca040be0cf885377"
+    },
+    "rca_status": "DIAGNOSED",
+    "root_causes": [
+      "Recent code commit introduced unhandled exception or logic defect"
+    ],
+    "what_went_wrong": "Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py",
+    "where_it_occurred": "service:orders_api",
+    "why_it_happened": "Recent code commit introduced unhandled exception or logic defect",
+    "causal_chain": [
+      "EV-GIT-001 (Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py)",
+      "EV-GIT-002 (Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py)",
+      "EV-METRIC-001 (Metric metric anomalous at value None)",
+      "EV-METRIC-002 (Metric metric anomalous at value None)",
+      "EV-LOG-001 (Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone')"
+    ],
+    "confirmed_findings": [
+      {
+        "claim": "Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py",
+        "evidence_ids": [
+          "EV-GIT-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Git commit f3319b0: refactor: strict shipping_zone lookup in orders_api.py",
+        "evidence_ids": [
+          "EV-GIT-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_ids": [
+          "EV-LOG-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_ids": [
+          "EV-LOG-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Log error on orders_api: Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'",
+        "evidence_ids": [
+          "EV-LOG-003"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      },
+      {
+        "claim": "Metric metric anomalous at value None",
+        "evidence_ids": [
+          "EV-METRIC-002"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [
+      "Missing corroborating evidence for modality: graph",
+      "Missing corroborating evidence for modality: pipeline_runs"
+    ],
+    "confidence_level": "HIGH",
+    "confidence_score": 0.77,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "PARTIAL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L37",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "Unhandled KeyError exception rate 28% on POST /v1/orders",
+        "sha256": "dd4888229b6e27ea93c2331fda0be21e8f72ab372ee52877295425f7fa66eb5e",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "871dcf74a654a9cf7582d22099701e221bf554a6307a9b35423779fbbd991b68",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "5a5fd4b2e42043e98456ac3cb4be53f12103fcb816d9f2607d4ecd905dfc7728",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "f81b03054d6c77af90d8ee97b49b7297c727fb9f98ce46c1e7f7956563a8eedf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "bbbbfe4fd883e90574a49f72030d506c5c11df517ae296f366f760bfd35e9626",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "19cb436367d0e4be25736b574014d99a5742bfe69cade3d4179bfce77db607bd",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-001",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-001:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-001",
+        "source": "read_config",
+        "span_id": "EV-CFG-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "721eae75e10f671657ca1a3e3853424c27cb05f814dd4365bf33acd05868e148",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4b5222dc349a22ac343b21bbc14ade317a74ff9a74a70caa1b39de05f3885b93",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "19cb436367d0e4be25736b574014d99a5742bfe69cade3d4179bfce77db607bd",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "5a5fd4b2e42043e98456ac3cb4be53f12103fcb816d9f2607d4ecd905dfc7728",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-002",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-002:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-002",
+        "source": "read_config",
+        "span_id": "EV-CFG-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "721eae75e10f671657ca1a3e3853424c27cb05f814dd4365bf33acd05868e148",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "95651c6ebf1c2bf4221479ae07cda015c58398af418b0555a8c6238c173e4e84",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4b5222dc349a22ac343b21bbc14ade317a74ff9a74a70caa1b39de05f3885b93",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "19cb436367d0e4be25736b574014d99a5742bfe69cade3d4179bfce77db607bd",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "5a5fd4b2e42043e98456ac3cb4be53f12103fcb816d9f2607d4ecd905dfc7728",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-003",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-003:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-003",
+        "source": "read_config",
+        "span_id": "EV-CFG-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "721eae75e10f671657ca1a3e3853424c27cb05f814dd4365bf33acd05868e148",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4b5222dc349a22ac343b21bbc14ade317a74ff9a74a70caa1b39de05f3885b93",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "19cb436367d0e4be25736b574014d99a5742bfe69cade3d4179bfce77db607bd",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L12",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "5a5fd4b2e42043e98456ac3cb4be53f12103fcb816d9f2607d4ecd905dfc7728",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "service:orders_api"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CLOUD-004",
+        "source": "check_cloud_status",
+        "span_id": "EV-CLOUD-004:L1-L4",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4098866fde5fd186f51c4be29ef27c5f0fff79f2e57959ddf8365577afdda5cf",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-CFG-004",
+        "source": "read_config",
+        "span_id": "EV-CFG-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "721eae75e10f671657ca1a3e3853424c27cb05f814dd4365bf33acd05868e148",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 3,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-09-app-keyerror/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-09-app-keyerror/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-09-app-keyerror/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "CODE_PATCH",
+    "target_component": "service:orders_api",
+    "proposed_change": "PROPOSED (NOT APPLIED) — Defensive key lookup with safe fallback:\n```python\ndef normalize_order_payload(payload: dict) -> dict:\n    zone = payload.get(\"shipping_zone\", \"UNKNOWN\")\n    return {\n        \"order_id\": payload[\"order_id\"],\n        \"total_amt\": float(payload[\"total_amt\"]),\n        \"shipping_zone\": zone,\n    }\n```",
+    "justification": "Prevents unhandled KeyError crash on payloads omitting optional fields. Root cause: Recent code commit introduced unhandled exception or logic defect",
+    "risks": [
+      "Orders missing shipping_zone will map to 'UNKNOWN'; confirm downstream analytics filter."
+    ],
+    "impacted_components": [
+      "service:orders_api"
+    ],
+    "validation_approach": "Run Python ast.parse syntax check + unit tests covering missing shipping_zone.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      }
+    },
+    "rollback_plan": "Revert patch in service:orders_api via standard Git revert PR.",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

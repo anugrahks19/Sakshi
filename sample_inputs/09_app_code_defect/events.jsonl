@@ -1,0 +1,1 @@
+{"utc_ts": "2026-12-23T02:16:04Z", "level": "ERROR", "service": "orders_api", "msg": "Traceback: app/orders_api.py line 4 in normalize_order_payload: KeyError: 'shipping_zone'"}

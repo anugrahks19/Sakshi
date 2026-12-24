@@ -1,0 +1,201 @@
+{
+  "level1": {
+    "incident_id": "inc-10-false-alarm",
+    "summary": "False alarm on pipeline:orders_transform: metrics within baseline and zero active failures.",
+    "initial_abnormal_signal": {
+      "incident_id": "inc-10-false-alarm",
+      "scenario_tag": "10_false_alarm",
+      "title": "Brief transient latency alert that self-recovered",
+      "alerts": [
+        {
+          "alert_id": "ALT-1001",
+          "utc_ts": "2026-12-23T02:02:00Z",
+          "component": "pipeline:orders_transform",
+          "signal": "Single 15s scrape latency_p95_ms=920ms (threshold 900ms)"
+        }
+      ],
+      "logs": [
+        {
+          "utc_ts": "2026-12-23T02:02:15Z",
+          "level": "INFO",
+          "service": "orders_transform",
+          "msg": "run-trn-100 completed SUCCESS in 210s (1250 rows, 0 errors)"
+        },
+        {
+          "utc_ts": "2026-12-23T02:03:00Z",
+          "level": "INFO",
+          "service": "orders_transform",
+          "msg": "Latency returned to baseline 430ms"
+        }
+      ],
+      "metrics": [
+        {
+          "utc_ts": "2026-12-23T02:02:00Z",
+          "component": "pipeline:orders_transform",
+          "latency_p95_ms": 920,
+          "error_rate": 0.0,
+          "rows_processed": 1250,
+          "freshness_lag_sec": 125
+        },
+        {
+          "utc_ts": "2026-12-23T02:03:00Z",
+          "component": "pipeline:orders_transform",
+          "latency_p95_ms": 430,
+          "error_rate": 0.0,
+          "rows_processed": 1250,
+          "freshness_lag_sec": 120
+        }
+      ]
+    },
+    "is_real_incident": false,
+    "false_alarm_evidence_refs": [
+      "EV-METRIC-001"
+    ],
+    "failure_class": "false_alarm",
+    "playbooks_used": [],
+    "severity": "NONE",
+    "severity_justification": "Corroborated false alarm: 2 metric checks within baseline, 0 failed pipeline runs, 0 error logs.",
+    "affected_components": [],
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "incident_timeline": [],
+    "evaluated_hypotheses": [],
+    "falsification_receipt": null,
+    "rca_status": "FALSE_ALARM",
+    "root_causes": [],
+    "what_went_wrong": "No active production incident detected (transient or false alert).",
+    "where_it_occurred": "pipeline:orders_transform",
+    "why_it_happened": "Corroborated false alarm: 2 metric checks within baseline, 0 failed pipeline runs, 0 error logs.",
+    "causal_chain": [],
+    "confirmed_findings": [
+      {
+        "claim": "Corroborated false alarm: 2 metric checks within baseline, 0 failed pipeline runs, 0 error logs.",
+        "evidence_ids": [
+          "EV-METRIC-001"
+        ],
+        "formula": null,
+        "raw_value": null,
+        "derived_value": null
+      }
+    ],
+    "assumptions_and_hypotheses": [],
+    "missing_evidence_and_limitations": [],
+    "confidence_level": "LOW",
+    "confidence_score": 0.35,
+    "verifier_stage1": "PASS",
+    "verifier_stage2_entailment": "FAIL",
+    "verifier_stage2_contradictions": "NONE",
+    "unverified_claims_stripped": 0,
+    "evidence_references": [
+      {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L45",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "Single 15s scrape latency_p95_ms=920ms (threshold 900ms)",
+        "sha256": "206ace7b74c4944d9df02d8dd19b9aa85614583901e913b5899e9ac871077e48",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "86a188a8cbdad123bed04dba5296f215bc66cb6e43f02979ad638c9340817ada",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L22",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "b707480f3988afad201e57a57ce198ffe79783aef5b5f0b6c58113ce27da0c7b",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "fc8690276b17dc1d51bf37614554e0c04ba7667194f7602fee41df1e821cc718",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      },
+      {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L20",
+        "utc_ts": "2026-12-24T12:42:41Z",
+        "summary": "{",
+        "sha256": "4153e1f58b33e1d81889dac62cf1f0057ab88650973edab33f901b72e0b28f13",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:orders_transform"
+        ],
+        "raw_metrics": {}
+      }
+    ],
+    "loop_backs_executed": 0,
+    "injection_flags_detected": 0,
+    "security_violations_blocked": 0,
+    "trace_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-10-false-alarm/reasoning_trace.jsonl",
+    "usage_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-10-false-alarm/usage_declaration.json",
+    "state_file": "/home/antigravity/anugrahks19/Sakshi/sample_outputs/inc-10-false-alarm/incident_state.json"
+  },
+  "remediation_recommendation": {
+    "applied": false,
+    "status": "NOT_APPLIED",
+    "action_type": "NO_OP",
+    "target_component": "pipeline:orders_transform",
+    "proposed_change": "NO ACTION REQUIRED — Corroborated false alarm; metrics and pipeline health are nominal.",
+    "justification": "Level 02 Hard Gate suppresses mutating remediations on corroborated false alarms.",
+    "risks": [
+      "None (no system change proposed)."
+    ],
+    "impacted_components": [],
+    "validation_approach": "Continue passive monitoring; optionally tune alert threshold to reduce future noise.",
+    "validator_results": {
+      "safety_linter": {
+        "validator": "safety_linter",
+        "status": "PASS",
+        "errors": []
+      }
+    },
+    "rollback_plan": "Not applicable (NO_OP).",
+    "safety_linter": "PASS"
+  },
+  "human_approval_gate": {
+    "status": "PENDING",
+    "allowed_actions": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "auto_execute_on_approve": false,
+    "operator_note": null,
+    "audit_receipt_sha256": null
+  }
+}

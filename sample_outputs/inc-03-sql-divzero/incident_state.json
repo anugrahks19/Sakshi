@@ -1,0 +1,519 @@
+{
+  "incident_id": "inc-03-sql-divzero",
+  "bundle_path": "/home/antigravity/anugrahks19/Sakshi/sample_inputs/03_sql_transformation_error/incident_bundle.json",
+  "platform_dir": "/home/antigravity/anugrahks19/Sakshi/demo_platform",
+  "output_dir": "/home/antigravity/anugrahks19/Sakshi/sample_outputs",
+  "primary_component": "pipeline:daily_orders_agg",
+  "origin_candidates": [
+    "pipeline:daily_orders_agg"
+  ],
+  "initial_signal": {
+    "incident_id": "inc-03-sql-divzero",
+    "scenario_tag": "03_sql_transformation_error",
+    "title": "Daily orders aggregation failed with division by zero",
+    "alerts": [
+      {
+        "alert_id": "ALT-301",
+        "utc_ts": "2026-12-23T02:12:00Z",
+        "component": "pipeline:daily_orders_agg",
+        "signal": "SQL transformation job failed with ZeroDivisionError / invalid cast"
+      }
+    ],
+    "logs": [
+      {
+        "utc_ts": "2026-12-23T02:10:09Z",
+        "level": "ERROR",
+        "service": "daily_orders_agg",
+        "msg": "SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6"
+      }
+    ],
+    "metrics": [
+      {
+        "utc_ts": "2026-12-23T02:10:00Z",
+        "component": "pipeline:daily_orders_agg",
+        "error_rate": 1.0,
+        "rows_processed": 0
+      }
+    ],
+    "git_diff": {
+      "commit_sha": "b771c902a114",
+      "utc_ts": "2026-12-23T01:55:00Z",
+      "author": "<REDACTED_EMAIL_1>",
+      "message": "refactor(sql): simplify avg_order_value_usd expression",
+      "file": "sql/daily_orders_agg.sql",
+      "diff": "-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\n"
+    }
+  },
+  "initial_signal_ev_id": "EV-ALERT-001",
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "sql_or_transformation_error",
+  "playbooks_used": [
+    "03_sql_transformation.yaml",
+    "01_pipeline_failure.yaml"
+  ],
+  "playbook_confidence": 0.95,
+  "severity": "SEV2",
+  "severity_justification": "Real incident: 0 failed pipeline runs, 1 error logs, 1 anomalous metrics, 0 downstream components in blast radius.",
+  "affected_components": [
+    "pipeline:daily_orders_agg"
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Recent SQL transformation commit introduced syntax or logic defect",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H2",
+      "statement": "Unexpected input value triggered runtime cast or arithmetic error",
+      "failure_class": "sql_or_transformation_error",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H3",
+      "statement": "Upstream task or sensor failure cascading downstream",
+      "failure_class": "data_pipeline_failure",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    },
+    {
+      "id": "H4",
+      "statement": "Recent DAG or orchestration config deployment",
+      "failure_class": "data_pipeline_failure",
+      "status": "OPEN",
+      "evidence_ids": [],
+      "disproving_metric": null,
+      "disproving_evidence_id": null,
+      "score": 0.0
+    }
+  ],
+  "loop_backs_executed": 3,
+  "tools_executed": [
+    "get_dependency_graph",
+    "query_metrics",
+    "get_pipeline_runs",
+    "query_logs",
+    "git_log_diff",
+    "inspect_schema_dq",
+    "search_past_incidents"
+  ],
+  "operator_notes": [],
+  "budget_tripped": false,
+  "budget_trip_reason": null,
+  "trace_step_index": 34,
+  "ledger": [
+    {
+      "ref": {
+        "evidence_id": "EV-ALERT-001",
+        "source": "initial_signal",
+        "span_id": "EV-ALERT-001:L1-L37",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "SQL transformation job failed with ZeroDivisionError / invalid cast",
+        "sha256": "efddb1c6f182876006096ae536746f3ce2391561c0dd7699b93cf06f72e8d4d5",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"alerts\": [\n    {\n      \"alert_id\": \"ALT-301\",\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"signal\": \"SQL transformation job failed with ZeroDivisionError / invalid cast\",\n      \"utc_ts\": \"2026-12-23T02:12:00Z\"\n    }\n  ],\n  \"git_diff\": {\n    \"author\": \"<REDACTED_EMAIL_1>\",\n    \"commit_sha\": \"b771c902a114\",\n    \"diff\": \"-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\\n\",\n    \"file\": \"sql/daily_orders_agg.sql\",\n    \"message\": \"refactor(sql): simplify avg_order_value_usd expression\",\n    \"utc_ts\": \"2026-12-23T01:55:00Z\"\n  },\n  \"incident_id\": \"inc-03-sql-divzero\",\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6\",\n      \"service\": \"daily_orders_agg\",\n      \"utc_ts\": \"2026-12-23T02:10:09Z\"\n    }\n  ],\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:10:00Z\"\n    }\n  ],\n  \"scenario_tag\": \"03_sql_transformation_error\",\n  \"title\": \"Daily orders aggregation failed with division by zero\"\n}",
+      "turn_recorded": 0
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GRAPH-001",
+        "source": "get_dependency_graph",
+        "span_id": "EV-GRAPH-001:L1-L7",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1565ff2f567faefab396cfe278f0a9c25b5beb36ec7b7a0fee524ab03301b9f7",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:daily_orders_agg\",\n  \"downstream\": [],\n  \"edges\": [],\n  \"nodes\": [],\n  \"upstream\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-001",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-001:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7be50aca04539eacd6d4c6af2cc007b58f4a36efc74cf1c609f9112e00be8056",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:daily_orders_agg\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:10:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-001",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "1995d6bfde92820a587290602cef1d350bd8bae196b2532feeb383715df21bb8",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": \"pipeline:daily_orders_agg\",\n  \"runs\": []\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-001",
+        "source": "query_logs",
+        "span_id": "EV-LOG-001:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7d1a29251955a17c449dfcbc1b766bc3df68afcc9368b0f02633420a99e7bfbc",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6\",\n      \"occurrences\": 1,\n      \"service\": \"daily_orders_agg\",\n      \"utc_ts\": \"2026-12-23T02:10:09Z\"\n    }\n  ],\n  \"service\": \"pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 1
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-001",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-001:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "09ae519462ac5df435625fb5fbac6ed0c723ce1cfe0c7cb8a95af646c69dce35",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"b771c902a114\",\n      \"diff\": \"-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\\n\",\n      \"file\": \"sql/daily_orders_agg.sql\",\n      \"message\": \"refactor(sql): simplify avg_order_value_usd expression\",\n      \"sha\": \"b771c902a114\",\n      \"utc_ts\": \"2026-12-23T01:55:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-001",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b5a5d5430e6397bb708ef471373596a7f27c5ec504cb239039150e9d52b9bc0e",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 2
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-002",
+        "source": "query_logs",
+        "span_id": "EV-LOG-002:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3331b3a6e853862a570200f39a8e4b6bf249362a8be7033e7419bd6c7eb5835c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6\",\n      \"occurrences\": 1,\n      \"service\": \"daily_orders_agg\",\n      \"utc_ts\": \"2026-12-23T02:10:09Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-002",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-002:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "09ae519462ac5df435625fb5fbac6ed0c723ce1cfe0c7cb8a95af646c69dce35",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"b771c902a114\",\n      \"diff\": \"-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\\n\",\n      \"file\": \"sql/daily_orders_agg.sql\",\n      \"message\": \"refactor(sql): simplify avg_order_value_usd expression\",\n      \"sha\": \"b771c902a114\",\n      \"utc_ts\": \"2026-12-23T01:55:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-002",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b5a5d5430e6397bb708ef471373596a7f27c5ec504cb239039150e9d52b9bc0e",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-002",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-002:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-002",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-002:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7be50aca04539eacd6d4c6af2cc007b58f4a36efc74cf1c609f9112e00be8056",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:daily_orders_agg\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:10:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PAST-001",
+        "source": "search_past_incidents",
+        "span_id": "EV-PAST-001:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "24350abab115e9f95921711d43c40b8f1e25c8376a39789367dbfd0fa539a816",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"incidents\": [],\n  \"query\": \"sql_or_transformation_error pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 3
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-003",
+        "source": "query_logs",
+        "span_id": "EV-LOG-003:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3331b3a6e853862a570200f39a8e4b6bf249362a8be7033e7419bd6c7eb5835c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6\",\n      \"occurrences\": 1,\n      \"service\": \"daily_orders_agg\",\n      \"utc_ts\": \"2026-12-23T02:10:09Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-003",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-003:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "09ae519462ac5df435625fb5fbac6ed0c723ce1cfe0c7cb8a95af646c69dce35",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"b771c902a114\",\n      \"diff\": \"-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\\n\",\n      \"file\": \"sql/daily_orders_agg.sql\",\n      \"message\": \"refactor(sql): simplify avg_order_value_usd expression\",\n      \"sha\": \"b771c902a114\",\n      \"utc_ts\": \"2026-12-23T01:55:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-003",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b5a5d5430e6397bb708ef471373596a7f27c5ec504cb239039150e9d52b9bc0e",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-003",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-003:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-003",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-003:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7be50aca04539eacd6d4c6af2cc007b58f4a36efc74cf1c609f9112e00be8056",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:daily_orders_agg\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:10:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 4
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-LOG-004",
+        "source": "query_logs",
+        "span_id": "EV-LOG-004:L1-L13",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "3331b3a6e853862a570200f39a8e4b6bf249362a8be7033e7419bd6c7eb5835c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "*"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 1,\n  \"logs\": [\n    {\n      \"level\": \"ERROR\",\n      \"msg\": \"SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6\",\n      \"occurrences\": 1,\n      \"service\": \"daily_orders_agg\",\n      \"utc_ts\": \"2026-12-23T02:10:09Z\"\n    }\n  ],\n  \"service\": \"*\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-GIT-004",
+        "source": "git_log_diff",
+        "span_id": "EV-GIT-004:L1-L14",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "09ae519462ac5df435625fb5fbac6ed0c723ce1cfe0c7cb8a95af646c69dce35",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"commits\": [\n    {\n      \"author\": \"<REDACTED_EMAIL_1>\",\n      \"commit_sha\": \"b771c902a114\",\n      \"diff\": \"-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\\n\",\n      \"file\": \"sql/daily_orders_agg.sql\",\n      \"message\": \"refactor(sql): simplify avg_order_value_usd expression\",\n      \"sha\": \"b771c902a114\",\n      \"utc_ts\": \"2026-12-23T01:55:00Z\"\n    }\n  ],\n  \"ref\": \"HEAD~5..HEAD\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-SCHEMA-004",
+        "source": "inspect_schema_dq",
+        "span_id": "EV-SCHEMA-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "b5a5d5430e6397bb708ef471373596a7f27c5ec504cb239039150e9d52b9bc0e",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"columns\": [],\n  \"row_count\": null,\n  \"table\": \"pipeline:daily_orders_agg\"\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-PIPE-004",
+        "source": "get_pipeline_runs",
+        "span_id": "EV-PIPE-004:L1-L5",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "eb5730e3e18482f4649fee3f683d473f9b3a314537da01279dfa7d1a04e3123c",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"count\": 0,\n  \"pipeline\": null,\n  \"runs\": []\n}",
+      "turn_recorded": 5
+    },
+    {
+      "ref": {
+        "evidence_id": "EV-METRIC-004",
+        "source": "query_metrics",
+        "span_id": "EV-METRIC-004:L1-L12",
+        "utc_ts": "2026-12-24T12:42:40Z",
+        "summary": "{",
+        "sha256": "7be50aca04539eacd6d4c6af2cc007b58f4a36efc74cf1c609f9112e00be8056",
+        "tainted": true,
+        "injection_suspected": false,
+        "entities": [
+          "pipeline:daily_orders_agg"
+        ],
+        "raw_metrics": {}
+      },
+      "redacted_text": "{\n  \"component\": \"pipeline:daily_orders_agg\",\n  \"count\": 1,\n  \"metrics\": [\n    {\n      \"component\": \"pipeline:daily_orders_agg\",\n      \"error_rate\": 1.0,\n      \"rows_processed\": 0,\n      \"utc_ts\": \"2026-12-23T02:10:00Z\"\n    }\n  ]\n}",
+      "turn_recorded": 5
+    }
+  ]
+}

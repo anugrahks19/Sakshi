@@ -1,0 +1,2 @@
+{"utc_ts": "2026-12-23T02:00:04Z", "level": "ERROR", "service": "iam_auth", "msg": "TokenExpiredError: ingest-sa@demo.iam.gserviceaccount.com expired"}
+{"utc_ts": "2026-12-23T02:05:11Z", "level": "ERROR", "service": "orders_transform", "msg": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5"}

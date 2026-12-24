@@ -1,0 +1,18 @@
+[
+  {
+    "utc_ts": "2026-12-23T02:02:00Z",
+    "component": "pipeline:orders_transform",
+    "latency_p95_ms": 920,
+    "error_rate": 0.0,
+    "rows_processed": 1250,
+    "freshness_lag_sec": 125
+  },
+  {
+    "utc_ts": "2026-12-23T02:03:00Z",
+    "component": "pipeline:orders_transform",
+    "latency_p95_ms": 430,
+    "error_rate": 0.0,
+    "rows_processed": 1250,
+    "freshness_lag_sec": 120
+  }
+]

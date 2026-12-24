@@ -1,0 +1,2 @@
+{"utc_ts": "2026-12-23T02:02:15Z", "level": "INFO", "service": "orders_transform", "msg": "run-trn-100 completed SUCCESS in 210s (1250 rows, 0 errors)"}
+{"utc_ts": "2026-12-23T02:03:00Z", "level": "INFO", "service": "orders_transform", "msg": "Latency returned to baseline 430ms"}

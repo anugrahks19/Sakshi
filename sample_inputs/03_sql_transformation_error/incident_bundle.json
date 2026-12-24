@@ -1,0 +1,37 @@
+{
+  "incident_id": "inc-03-sql-divzero",
+  "scenario_tag": "03_sql_transformation_error",
+  "title": "Daily orders aggregation failed with division by zero",
+  "alerts": [
+    {
+      "alert_id": "ALT-301",
+      "utc_ts": "2026-12-23T02:12:00Z",
+      "component": "pipeline:daily_orders_agg",
+      "signal": "SQL transformation job failed with ZeroDivisionError / invalid cast"
+    }
+  ],
+  "logs": [
+    {
+      "utc_ts": "2026-12-23T02:10:09Z",
+      "level": "ERROR",
+      "service": "daily_orders_agg",
+      "msg": "SQLException: division by zero evaluating SUM(total_amt_usd) / COUNT(*) in sql/daily_orders_agg.sql:6"
+    }
+  ],
+  "metrics": [
+    {
+      "utc_ts": "2026-12-23T02:10:00Z",
+      "component": "pipeline:daily_orders_agg",
+      "error_rate": 1.0,
+      "rows_processed": 0
+    }
+  ],
+  "git_diff": {
+    "commit_sha": "b771c902a114",
+    "utc_ts": "2026-12-23T01:55:00Z",
+    "author": "analytics-dev@demo.local",
+    "message": "refactor(sql): simplify avg_order_value_usd expression",
+    "file": "sql/daily_orders_agg.sql",
+    "diff": "-    SUM(total_amt_usd) / NULLIF(COUNT(*), 0) AS avg_order_value_usd\n+    SUM(total_amt_usd) / COUNT(*) AS avg_order_value_usd\n"
+  }
+}
