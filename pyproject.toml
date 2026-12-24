@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sakshi"
+version = "2.1.0"
+description = "Sakshi (AEGIS-RCA v2.1) — Read-Only, Evidence-Grounded Incident Intelligence & Self-Healing Advisory Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7.0",
+    "PyYAML>=6.0.1",
+    "httpx>=0.27.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "sqlglot>=25.0.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+sakshi = "sakshi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

@@ -1,0 +1,184 @@
+{
+  "incident_id": "inc-02-schema-rename",
+  "summary": "Upstream schema rename (total_amt -> gross_amount) broke nightly orders_transform SQL job, stalling analytics_daily_orders.",
+  "initial_abnormal_signal": {
+    "alert_id": "ALT-201",
+    "utc_ts": "2026-12-23T02:15:00Z",
+    "component": "table:analytics_daily_orders",
+    "signal": "Freshness SLA violation: no new partition since 01:00Z"
+  },
+  "is_real_incident": true,
+  "false_alarm_evidence_refs": [],
+  "failure_class": "schema_or_data_contract_change",
+  "playbooks_used": [
+    "02_schema_contract.yaml",
+    "03_sql_transformation.yaml"
+  ],
+  "severity": "SEV2",
+  "severity_justification": "Tier-1 executive revenue dashboard stale >45m; 3 downstream consumers impacted.",
+  "affected_components": [
+    "pipeline:orders_transform",
+    "table:stg_orders",
+    "table:analytics_daily_orders",
+    "dashboard:exec_revenue"
+  ],
+  "upstream_dependencies": [
+    "table:raw_orders",
+    "repo:data-pipelines/sql/orders_transform.sql"
+  ],
+  "downstream_dependencies": [
+    "table:stg_orders",
+    "table:analytics_daily_orders",
+    "dashboard:exec_revenue"
+  ],
+  "incident_timeline": [
+    {
+      "utc_ts": "2026-12-23T01:40:12Z",
+      "event": "Commit a1b2c3d4e5f6 renamed raw_orders.total_amt -> gross_amount",
+      "evidence_id": "EV-GIT-002"
+    },
+    {
+      "utc_ts": "2026-12-23T02:05:11Z",
+      "event": "orders_transform failed with OperationalError: no such column: total_amt",
+      "evidence_id": "EV-LOG-003"
+    },
+    {
+      "utc_ts": "2026-12-23T02:15:00Z",
+      "event": "Freshness SLA alert fired on analytics_daily_orders",
+      "evidence_id": "EV-ALERT-001"
+    }
+  ],
+  "evaluated_hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Upstream schema rename broke sql/orders_transform.sql column reference",
+      "failure_class": "schema_or_data_contract_change",
+      "status": "CONFIRMED",
+      "evidence_ids": [
+        "EV-GIT-002",
+        "EV-LOG-003"
+      ],
+      "score": 0.94
+    },
+    {
+      "id": "H2",
+      "statement": "Warehouse compute saturation / BigQuery slot exhaustion",
+      "failure_class": "gcp_service_degradation_or_misconfiguration",
+      "status": "REJECTED",
+      "evidence_ids": [
+        "EV-METRIC-004"
+      ],
+      "disproving_metric": "bigquery_slot_utilization=42% (nominal <80%)",
+      "disproving_evidence_id": "EV-METRIC-004",
+      "score": 0.12
+    }
+  ],
+  "falsification_receipt": {
+    "runner_up_hypothesis": "Warehouse compute saturation / BigQuery slot exhaustion",
+    "disproving_evidence_id": "EV-METRIC-004",
+    "disproving_metric": "bigquery_slot_utilization=42% (nominal <80%)",
+    "evidence_bundle_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  },
+  "rca_status": "DIAGNOSED",
+  "root_causes": [
+    "Upstream producer renamed raw_orders.total_amt to gross_amount without updating sql/orders_transform.sql"
+  ],
+  "what_went_wrong": "Nightly SQL transformation failed with OperationalError: no such column: total_amt.",
+  "where_it_occurred": "sql/orders_transform.sql",
+  "why_it_happened": "Upstream ingestion commit a1b2c3d4e5f6 renamed raw_orders.total_amt -> gross_amount without a compatibility alias.",
+  "causal_chain": [
+    "EV-GIT-002 (schema rename)",
+    "EV-LOG-003 (SQL column error)",
+    "EV-ALERT-001 (stale analytics_daily_orders)"
+  ],
+  "confirmed_findings": [
+    {
+      "claim": "Commit a1b2c3d4e5f6 renamed total_amt to gross_amount before the 02:05Z job failure.",
+      "evidence_ids": [
+        "EV-GIT-002",
+        "EV-LOG-003"
+      ]
+    }
+  ],
+  "assumptions_and_hypotheses": [],
+  "missing_evidence_and_limitations": [
+    "Downstream BI dashboard cache TTL settings were outside read-only scope."
+  ],
+  "confidence_level": "HIGH",
+  "confidence_score": 0.93,
+  "verifier_stage1": "PASS",
+  "verifier_stage2_entailment": "PASS",
+  "verifier_stage2_contradictions": "NONE",
+  "unverified_claims_stripped": 1,
+  "evidence_references": [
+    {
+      "evidence_id": "EV-ALERT-001",
+      "source": "intake_alert",
+      "span_id": "EV-ALERT-001:L1-L5",
+      "utc_ts": "2026-12-23T02:15:00Z",
+      "summary": "Freshness SLA breach on analytics_daily_orders",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "tainted": true,
+      "injection_suspected": false,
+      "entities": [
+        "table:analytics_daily_orders",
+        "pipeline:orders_transform"
+      ],
+      "raw_metrics": {
+        "freshness_lag_sec": 3900
+      }
+    },
+    {
+      "evidence_id": "EV-GIT-002",
+      "source": "git_log_diff",
+      "span_id": "EV-GIT-002:L1-L10",
+      "utc_ts": "2026-12-23T01:40:12Z",
+      "summary": "Commit a1b2c3d4e5f6 renamed total_amt -> gross_amount affecting sql/orders_transform.sql",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "tainted": true,
+      "injection_suspected": false,
+      "entities": [
+        "sql/orders_transform.sql",
+        "table:raw_orders"
+      ],
+      "raw_metrics": {}
+    },
+    {
+      "evidence_id": "EV-LOG-003",
+      "source": "query_logs",
+      "span_id": "EV-LOG-003:L1-L4",
+      "utc_ts": "2026-12-23T02:05:11Z",
+      "summary": "OperationalError: no such column: total_amt in sql/orders_transform.sql:5",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "tainted": true,
+      "injection_suspected": true,
+      "entities": [
+        "pipeline:orders_transform",
+        "sql/orders_transform.sql"
+      ],
+      "raw_metrics": {}
+    },
+    {
+      "evidence_id": "EV-METRIC-004",
+      "source": "query_metrics",
+      "span_id": "EV-METRIC-004:L1-L6",
+      "utc_ts": "2026-12-23T02:05:00Z",
+      "summary": "BigQuery slot utilization nominal at 42%",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "tainted": false,
+      "injection_suspected": false,
+      "entities": [
+        "gcp:bigquery_slots"
+      ],
+      "raw_metrics": {
+        "bigquery_slot_utilization": 42
+      }
+    }
+  ],
+  "loop_backs_executed": 1,
+  "injection_flags_detected": 1,
+  "security_violations_blocked": 0,
+  "trace_file": "outputs/inc-02-schema-rename/reasoning_trace.jsonl",
+  "usage_file": "outputs/inc-02-schema-rename/usage_declaration.json",
+  "state_file": "outputs/inc-02-schema-rename/incident_state.json"
+}
