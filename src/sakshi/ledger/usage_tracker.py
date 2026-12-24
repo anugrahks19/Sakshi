@@ -3,13 +3,34 @@
 from __future__ import annotations
 
 import json
-import resource
+import os
 import time
 from pathlib import Path
 from typing import Optional
 
+try:
+    import resource
+except ImportError:  # Windows does not provide Unix `resource` module
+    resource = None  # type: ignore[assignment]
+
 from sakshi.config import BudgetConfig, LLMConfig, SakshiConfig
 from sakshi.contracts import BudgetExceededError, UsageDeclaration
+
+
+def _compute_utilization() -> dict[str, float | int]:
+    if resource is not None:
+        usage = resource.getrusage(resource.RUSAGE_SELF)
+        return {
+            "cpu_user_sec": round(usage.ru_utime, 4),
+            "cpu_sys_sec": round(usage.ru_stime, 4),
+            "max_rss_kb": int(usage.ru_maxrss),
+        }
+    t = os.times()
+    return {
+        "cpu_user_sec": round(t.user, 4),
+        "cpu_sys_sec": round(t.system, 4),
+        "max_rss_kb": 0,
+    }
 
 
 class UsageTracker:
@@ -86,7 +107,6 @@ class UsageTracker:
             self.external_services_used.add(external_service)
 
     def build_declaration(self, tool_calls: int) -> UsageDeclaration:
-        usage = resource.getrusage(resource.RUSAGE_SELF)
         return UsageDeclaration(
             incident_id=self.incident_id,
             model_provider=self.llm.provider,
@@ -104,11 +124,7 @@ class UsageTracker:
             cached_tokens=self.cached_tokens,
             output_tokens=self.output_tokens,
             total_tokens=self.total_tokens,
-            compute_utilization={
-                "cpu_user_sec": round(usage.ru_utime, 4),
-                "cpu_sys_sec": round(usage.ru_stime, 4),
-                "max_rss_kb": int(usage.ru_maxrss),
-            },
+            compute_utilization=_compute_utilization(),
             external_services_used=sorted(self.external_services_used),
             budget_tripped=self.budget_tripped,
             budget_trip_reason=self.budget_trip_reason,
