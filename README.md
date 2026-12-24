@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Read-Only Enforced](https://img.shields.io/badge/access-100%25%20Read--Only-brightgreen.svg)](#security--guardrails)
 [![HITL Gate](https://img.shields.io/badge/remediation-Human%20Approval%20Required-orange.svg)](#level-1-vs-level-2-stages)
-[![Tests](https://img.shields.io/badge/engine%20tests-16%2F16%20passing-success.svg)](#judge-evaluation-guide)
+[![Tests](https://img.shields.io/badge/tests-70%2F70%20passing-success.svg)](#judge-evaluation-guide)
 
 ---
 
@@ -108,10 +108,9 @@ flowchart TD
 ```bash
 git clone https://github.com/anugrahks19/Sakshi.git
 cd Sakshi
-git checkout feat/track-a-engine   # Latest Level 1 Engine (until merged to main)
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env               # Optional: configure Gemini/OpenAI/Ollama (never commit .env)
+cp .env.example .env                                # Optional: configure Gemini/OpenAI/Ollama (never commit .env)
 ```
 
 ### Model & Reproducibility Configuration (`.env`)
@@ -119,104 +118,92 @@ cp .env.example .env               # Optional: configure Gemini/OpenAI/Ollama (n
 - `SAKSHI_LLM_MODEL`: e.g. `gemini-2.5-flash` or `deterministic-local-v2.1`
 - `SAKSHI_SEED`: `42` (pinned with `temperature=0.0`, `prompt_hash`, `verifier_prompt_hash`, `tool_schema_hash`)
 
-### Step 1 — Run the Automated Verification Suite (16 Checks)
-Judges can verify all security, grounding, false-alarm, injection, fallback, budget, and HITL-resume guarantees in <1 second:
+### Step 1 — Run the Full Automated Verification Suite (70 Tests)
+Judges can verify all security, grounding, false-alarm, injection, fallback, budget, L2 validator, HITL auth, and 14-scenario E2E guarantees in seconds:
 ```bash
-PYTHONPATH=src:. pytest -v tests/engine/
+pytest -v
 ```
-What this verifies automatically:
-- `test_readonly_enforcement.py`: OS/DB SQLite write blocking, mutation verb blocking + `SECURITY_VIOLATION` logging, Git `--upload-pack` flag-injection blocking, path traversal blocking, 8 KB payload cap.
-- `test_injection_and_pii.py`: Secret/PII scrubbing (AWS, GitHub, JWT, DB conn strings, email, SSN) while preserving UUIDs/Git SHAs/regions; payload + metadata identifier prompt-injection detection.
-- `test_verifier_and_ast.py`: Strict `ast`-only arithmetic (blocks `__import__`/`open`), Stage 1 hallucination stripping, Stage 2 citation-laundering & timeline-inversion detection, Observation Masking + re-hydration.
-- `test_workflow_and_budget.py`: End-to-end schema-rename RCA (upstream origin vs. downstream symptom), corroborated False Alarm (`Q59`/`Q47`), poisoned telemetry failing to force False Alarm, unseen Class 10 fallback + dynamic zero-rewrite YAML registration, budget circuit-breaker, and stateful `REQUEST_MORE_INVESTIGATION` resume.
+- **`tests/engine/` (16 tests):** OS/DB SQLite read-only enforcement, Git `--upload-pack` flag-injection blocking, 8 KB cap, PII/secret scrubbing with observability allowlist, payload+metadata prompt-injection firewall, `ast`-only math & Stage 1/2 verifiers, Observation Masking, Class 10 fallback, budget breaker, and stateful HITL resume.
+- **`tests/e2e/` (54 tests):** Live 14-scenario real-engine integration (`test_full_14_scenarios_integration.py`), fail-closed SQL/Python/YAML/IAM validators, case-obfuscated destructive-command linting, transactional HITL gate & auth-protected Web UI, XSS escaping, and fault-injector isolation.
 
-### Step 2 — Run Sakshi on Any Custom / Unseen Judge Incident Bundle
-Point Sakshi at **any** JSON, YAML, CSV, `.log`, or directory incident bundle:
+### Step 2 — One-Command Demo Platform, 14 Scenarios & Live HITL Web UI
 ```bash
-PYTHONPATH=src:. python -c "
-from sakshi.graph.workflow import run_level1
-result, _ = run_level1(
-    bundle_path='/path/to/your_incident_bundle.json',
-    platform_dir='/path/to/platform_or_bundle_dir',
-    output_dir='./outputs',
-)
-print(result.model_dump_json(indent=2))
-"
-```
-### Step 3 — Inspect Generated Audit Artifacts (`./outputs/<incident_id>/`)
-Every run automatically emits:
-1. **`Level1Result` JSON** — All 12 FAQ Q59 fields, `falsification_receipt` ("Why NOT B?" + SHA-256 bundle hash), `unverified_claims_stripped`, `injection_flags_detected`, `security_violations_blocked`.
-2. **`reasoning_trace.jsonl`** — Crash-safe streaming step-by-step observable trace (all 7 FAQ Q47 items).
-3. **`usage_declaration.json`** — All 6 FAQ Q78 telemetry metrics + pinned model/prompt/schema hashes.
-4. **`incident_state.json`** — Checkpoint state enabling stateful `REQUEST_MORE_INVESTIGATION` resumption with an operator note.
-
-### Step 4 — Test Zero-Rewrite Extensibility (Adding Failure Class 10)
-Drop any new `.yaml` file matching `playbooks/schema.py` into `playbooks/` (no Python changes required) — `PlaybookRegistry` auto-discovers and validates it at startup.
-
-### Step 5 — One-Command Level 2 Setup, 14-Scenario Fault Injector & HITL Web UI (Track B)
-```bash
-# Install Track B package & dependencies (FastAPI, Uvicorn, sqlglot, Pydantic, PyYAML, Pytest)
-pip install -e .
-
 # One-command setup: init demo_platform, generate 14 isolated bundles, run RO/zero-leakage self-test, launch HITL UI
-python scripts/setup_and_run.py
+SAKSHI_DEMO_TOKEN=demo123 python scripts/setup_and_run.py
 
 # Or run headless (no web server) for CI/judging
 python scripts/setup_and_run.py --no-server
 
-# Run CLI on any bundle (supports --stage L1|L2 and pre-merge --mock-l1)
-sakshi --stage L2 --mock-l1 tests/e2e/mock_l1_result.json --platform ./demo_platform --out ./outputs
-
-# Generate all 14 isolated judge scenarios (9 failure classes + 5 stress tests)
-python -m fault_injector.inject --all --out ./bundles
-
-# Run Track B E2E verification suite (validators, L2 Hard Gate, HITL UI, fault-injector isolation)
-pytest -v tests/e2e/
+# Run CLI on any custom or unseen incident bundle (--stage L1 for Round 1, --stage L2 for Round 2)
+PYTHONPATH=src:. python -m sakshi.cli --stage L2 \
+  --bundle sample_inputs/02_schema_contract_change/incident_bundle.json \
+  --platform ./demo_platform --out ./outputs
 
 # Optional Docker one-command launch
 docker compose up --build
 ```
 
 The **Consent-Integrity One-Screen HITL Dashboard** (`http://127.0.0.1:8000`) renders:
+- **Live Unseen Incident Runner (`+ Run Live Investigation`):** Paste any custom alert/logs directly in the browser to run the real L1 + L2 pipeline live (`POST /api/investigate/live`).
 - Above-the-fold Severity, What/Where/Why, Confidence, Proposed Change (`NOT_APPLIED`), Multi-Domain Validator PASS/FAIL badges, Risks, Validation, and Rollback Plan.
-- **"Why NOT B?" Falsification Receipt** card, red **"Telemetry Injection Blocked"** badge, and live **"Hallucination Interception"** pill.
-- Hard HITL controls: `APPROVE` (writes immutable SHA-256 audit receipt only — **never auto-executes**), `REJECT`, and `REQUEST_MORE_INVESTIGATION` (persists `outputs/<incident_id>/incident_state.json`).
-- Technical Design Document (≤4 pages, all 8 FAQ Q72 topics): [`docs/design_doc.md`](docs/design_doc.md).
+- **"Why NOT B?" Falsification Receipt** card, red **"Telemetry Injection Blocked"** banner, and live **"Hallucination Interception"** pill.
+- Authenticated Hard HITL controls (`Authorization: Bearer <token>`): `APPROVE` (writes immutable SHA-256 audit receipt only — **never auto-executes**), `REJECT`, and `REQUEST_MORE_INVESTIGATION`.
+- Technical Design Document (3 pages ≤ 4-page limit, all 8 FAQ Q72 topics): [`docs/Sakshi_Technical_Design_Doc.pdf`](docs/Sakshi_Technical_Design_Doc.pdf) ([Markdown source](docs/design_doc.md)).
+- Pre-generated Sample Outputs (all 14 scenarios): [`sample_outputs/SUMMARY.md`](sample_outputs/SUMMARY.md).
+
+### Step 3 — Test Zero-Rewrite Extensibility (Adding Failure Class 10)
+Drop any new `.yaml` file matching `playbooks/schema.py` into `playbooks/` (no Python changes required) — `PlaybookRegistry` auto-discovers and validates it at startup.
 
 ---
 
-## 7. Input & Output Contracts
+## 7. Input & Output Contracts (FAQ Q18, Q47, Q59, Q60, Q63, Q78)
 
 - **Accepted Inputs (Schema-Agnostic):** Single alert JSON/YAML, multi-alert storm bundle, `.jsonl`/`.log` files, `.csv` metrics, free-text incident ticket, or a directory containing mixed artifacts + local SQLite DB + local Git repo.
-- **Canonical Schemas:** Frozen in [`src/sakshi/contracts.py`](src/sakshi/contracts.py) (`Level1Result`, `TraceEvent`, `UsageDeclaration`, `RemediationProposal`, `HumanApprovalGate`, `ApprovalPackage`).
+- **Generated Output Schema (`outputs/<incident_id>/`):**
+  1. **`approval_package.json` & `approval_package.md`** (frozen in [`src/sakshi/contracts.py`](src/sakshi/contracts.py)):
+     - `level1` (**12 Q59 fields**): `incident_id`, `summary`, `initial_abnormal_signal`, `is_real_incident`, `failure_class`, `severity` + `severity_justification`, `affected_components`, `upstream_dependencies` / `downstream_dependencies`, `incident_timeline`, `evaluated_hypotheses`, `falsification_receipt`, `rca_status`, `root_causes`, `what_went_wrong` / `where_it_occurred` / `why_it_happened`, `causal_chain`, `confirmed_findings`, `assumptions_and_hypotheses`, `missing_evidence_and_limitations`, `confidence_level` / `confidence_score`, `verifier_stage1` / `verifier_stage2_*`, `evidence_references`, `injection_flags_detected`, `security_violations_blocked`.
+     - `remediation_recommendation` (**8 Q60 fields**): `applied: false`, `status: "NOT_APPLIED"`, `action_type`, `target_component`, `proposed_change`, `justification`, `risks`, `impacted_components`, `validation_approach`, `validator_results`, `rollback_plan`, `safety_linter`.
+     - `human_approval_gate`: `status`, `allowed_actions`, `auto_execute_on_approve: false`, `operator_note`, `audit_receipt_sha256`.
+  2. **`reasoning_trace.jsonl`** (**7 Q47 items**): Crash-safe streaming JSONL (`step_index`, `utc_ts`, `phase`, `action`, `tool_name`, `tool_args`, `evidence_ids`, `payload_sha256`, `hypotheses_snapshot`, `rationale`, `flags`).
+  3. **`usage_declaration.json`** (**6 Q78 metrics**): `total_wall_clock_sec`, `model_invocations`, `tool_calls`, `input_tokens` / `cached_tokens` / `output_tokens` / `total_tokens`, `compute_utilization`, `external_services_used`, plus reproducibility pins (`model_id`, `model_version`, `temperature`, `seed`, `prompt_hash`, `verifier_prompt_hash`, `tool_schema_hash`).
+  4. **`incident_state.json`**: Transactional HITL checkpoint & audit history.
 
 ---
 
-## 8. Repository Layout & Two-Track Development
+## 8. Repository Layout
 
 ```text
 Sakshi/
 ├── README.md                          # Project overview, architecture, & judge guide
-├── requirements.txt / .env.example    # Dependencies & secret-free env template
+├── LICENSE & THIRD_PARTY.md           # MIT license & open-source attribution (Rule 11 / Q73)
+├── requirements.txt / pyproject.toml  # Dependencies & package metadata
+├── .env.example                       # Secret-free env template
+├── Dockerfile / docker-compose.yml    # Clean-room container runner
+├── docs/
+│   ├── Sakshi_Technical_Design_Doc.pdf # 3-page Technical Design Doc (<=4-page limit)
+│   └── design_doc.md                  # Markdown source
 ├── playbooks/                         # Pluggable YAML Playbooks (00 fallback + 01–09)
+├── demo_platform/                     # Reproducible local SQLite + Git + Logs + Metrics sandbox
+├── fault_injector/                    # Completely isolated 14-scenario fault generator
+├── sample_inputs/ & sample_outputs/   # All 14 ground-truth-free bundles + verified outputs
+├── scripts/setup_and_run.py           # One-command init, self-test, & HITL UI launcher
 ├── src/sakshi/
-│   ├── contracts.py & config.py       # Frozen Pydantic v2 contracts & pinned config (main)
+│   ├── contracts.py & config.py       # Frozen Pydantic v2 contracts & pinned config
 │   ├── intake/                        # Schema-agnostic normalizer & graph-aware coalescer
 │   ├── security/                      # Read-only broker, PII scrubber, injection firewall
 │   ├── ledger/                        # Immutable Redacted Mirror, trace logger, usage tracker
 │   ├── verifier/                      # Stage 1 (deterministic + AST) & Stage 2 (entailment)
 │   ├── graph/                         # Blueprint-First state machine & run_level1()
 │   ├── llm/                           # Model-agnostic LLM client (offline/Gemini/OpenAI/Ollama)
-│   ├── remediation/                   # [Track B] L2 Hard Gate, multi-domain dry-run validators, HITL
-│   └── renderer/                      # [Track B] JSON/MD exporter & 1-screen Consent-Integrity UI
+│   ├── remediation/                   # L2 Hard Gate, fail-closed validators, transactional HITL
+│   ├── renderer/                      # JSON/MD exporter & minimal Consent-Integrity Web UI
+│   └── cli.py                         # Unified --stage L1|L2 CLI
 └── tests/
-    ├── engine/                        # Track A automated verification suite (16/16 passing)
-    └── e2e/                           # [Track B] L2, HITL UI, & isolated fault-injector tests
+    ├── engine/                        # 16 core engine, security, & verifier tests
+    └── e2e/                           # 54 validator, HITL, adversarial, & 14-scenario E2E tests
 ```
 
-- **Branch `main`:** Frozen Day-0 contracts, config, dependencies, and documentation.
-- **Branch `feat/track-a-engine` (Complete & Verified):** Full Level 1 Incident Detection & Root Cause Diagnosis Engine + Security + Verifiers + Playbooks + 16/16 passing tests.
-- **Branch `feat/track-b-platform-ui` (In Progress):** Level 2 multi-domain read-only validators (`sqlglot`/`EXPLAIN`, Python AST, YAML, IAM), 1-screen Consent-Integrity HITL Web UI, realistic local demo platform, isolated 14-scenario fault injector, Docker one-command runner, and ≤4-page Design Doc.
+Both Track A (`feat/track-a-engine`) and Track B (`feat/track-b-platform-ui`) are **fully merged and verified on `main`**.
 
 ---
 
@@ -224,3 +211,10 @@ Sakshi/
 - **Offline mode** uses deterministic evidence synthesis (no external LLM calls); enable `gemini`/`openai`/`ollama` in `.env` for richer natural-language synthesis on unstructured prose tickets.
 - **Read-only boundary** intentionally prevents live mutation testing; Level 2 validates patches exclusively via read-only dry-run/static analyzers and stops at the human approval gate.
 - **Local SQLite/Git adapters** are provided out of the box for zero-cost offline judging; cloud-native adapters (BigQuery/Airflow/Cloud Logging) plug into the same `ReadOnlyBrokerProtocol`.
+
+---
+
+## 10. Original Work, Attribution & License (PS Rule 11 / FAQ Q73)
+- **Original Work:** All orchestration, security guardrails, playbooks, two-stage verifiers, fail-closed validators, transactional HITL gate, Consent-Integrity UI, demo platform, and 14-scenario fault injector were built during the SHAASTRA 2027 Hackathon.
+- **Third-Party Libraries:** Uses open-source libraries (`Pydantic`, `PyYAML`, `FastAPI`, `Uvicorn`, `SQLGlot`, `HTTPX`, `Pytest`, `Tailwind CSS`) under MIT/BSD-3-Clause licenses — see [`THIRD_PARTY.md`](THIRD_PARTY.md) for full attribution.
+- **License:** Released under the [MIT License](LICENSE).
