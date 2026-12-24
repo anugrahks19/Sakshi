@@ -97,6 +97,13 @@ def _read_optional_text(path: Path, max_chars: int = 24_000) -> str:
     return text[:max_chars]
 
 
+def _clean_code_fences(text: str) -> str:
+    """Strip markdown triple-backtick fences so code/diffs render cleanly inside <pre>."""
+    lines = text.strip().splitlines()
+    cleaned = [ln for ln in lines if not ln.strip().startswith("```")]
+    return "\n".join(cleaned).strip()
+
+
 def _render_dashboard_html(
     output_dir: Path,
     incidents: list[str],
@@ -104,12 +111,12 @@ def _render_dashboard_html(
 ) -> str:
     if not selected_id or selected_id not in incidents:
         return """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Sakshi HITL Dashboard</title>
+<html lang="en"><head><meta charset="utf-8"><title>Sakshi — Incident Intelligence</title>
 <script src="https://cdn.tailwindcss.com"></script></head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-6">
-  <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
-    <h1 class="text-2xl font-bold text-indigo-400">Sakshi — Incident Intelligence HITL Gate</h1>
-    <p class="mt-3 text-slate-400">No incident approval packages found yet. Run <code>python scripts/setup_and_run.py</code> or <code>sakshi --stage L2</code> to generate packages.</p>
+<body style="background:#FAF8F4;color:#1C1917;" class="min-h-screen flex items-center justify-center p-8 antialiased">
+  <div class="max-w-lg w-full bg-white border border-[#E7E2D8] rounded-2xl p-10 text-center shadow-sm">
+    <h1 class="text-2xl font-semibold tracking-tight text-[#1C1917]" style="font-family:Georgia,serif;">Sakshi</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#57534E]">No incident approval packages found yet. Run <code class="px-1.5 py-0.5 rounded bg-[#F3EFE8] text-[#1C1917]">python scripts/setup_and_run.py</code> to generate sample packages.</p>
   </div>
 </body></html>"""
 
@@ -123,173 +130,330 @@ def _render_dashboard_html(
     usage_raw = _read_optional_text(inc_dir / "usage_declaration.json") or _read_optional_text(Path(l1.usage_file))
 
     sev_colors = {
-        "SEV1": "bg-red-600 text-white",
-        "SEV2": "bg-orange-500 text-white",
-        "SEV3": "bg-amber-500 text-slate-950",
-        "SEV4": "bg-sky-500 text-slate-950",
-        "NONE": "bg-emerald-600 text-white",
+        "SEV1": "bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]",
+        "SEV2": "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
+        "SEV3": "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
+        "SEV4": "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]",
+        "NONE": "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
     }
-    sev_cls = sev_colors.get(l1.severity, "bg-slate-700 text-white")
+    sev_cls = sev_colors.get(l1.severity, "bg-[#F3EFE8] text-[#44403C] border-[#E7E2D8]")
+
+    status_colors = {
+        "DIAGNOSED": "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
+        "FALSE_ALARM": "bg-[#F5F5F4] text-[#44403C] border-[#D6D3D1]",
+        "INCONCLUSIVE": "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
+    }
+    status_cls = status_colors.get(l1.rca_status, "bg-[#F3EFE8] text-[#44403C] border-[#E7E2D8]")
 
     options_html = "".join(
         f'<option value="{html.escape(iid)}" {"selected" if iid == selected_id else ""}>{html.escape(iid)}</option>'
         for iid in incidents
     )
 
-    injection_badge = ""
+    injection_banner = ""
     if l1.injection_flags_detected > 0:
-        injection_badge = (
-            f'<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-600/90 text-white border border-red-400">'
-            f'Telemetry Injection Blocked ({l1.injection_flags_detected})</span>'
-        )
+        injection_banner = f"""
+        <div class="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-5 py-3.5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
+            <span class="text-[15px] font-semibold text-[#991B1B]">Telemetry Injection Blocked ({l1.injection_flags_detected})</span>
+          </div>
+          <span class="text-sm text-[#B91C1C]">Untrusted data isolated &middot; Control flow unaffected</span>
+        </div>"""
 
-    hallucination_pill = (
-        f'<span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-900/80 text-indigo-200 border border-indigo-500/50">'
-        f'Hallucination Interception: Stripped {l1.unverified_claims_stripped} unverified claims &rarr; re-grounded</span>'
-    )
+    causal_steps_html = "".join(
+        f"""<li class="flex items-start gap-3">
+              <span class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-[#F3EFE8] text-[#57534E] text-xs font-semibold flex items-center justify-center">{idx}</span>
+              <span class="text-[14.5px] leading-relaxed text-[#44403C]">{html.escape(step)}</span>
+            </li>"""
+        for idx, step in enumerate(l1.causal_chain, start=1)
+    ) or '<li class="text-[14.5px] text-[#78716C]">No causal chain steps recorded.</li>'
 
     falsification_html = ""
     if l1.falsification_receipt:
         fr = l1.falsification_receipt
         falsification_html = f"""
-        <div class="bg-slate-900/90 border border-amber-500/40 rounded-lg p-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Why NOT B? — Falsification Receipt</div>
-          <p class="mt-1 text-sm text-slate-200"><strong>Runner-Up Ruled Out:</strong> {html.escape(fr.runner_up_hypothesis)}</p>
-          <p class="mt-1 text-xs text-slate-300"><strong>Disproving Metric:</strong> <code class="text-amber-300">{html.escape(fr.disproving_metric)}</code> (Ref: <code>{html.escape(fr.disproving_evidence_id)}</code>)</p>
-          <p class="mt-1 text-[11px] text-slate-400 font-mono">Bundle SHA-256: {html.escape(fr.evidence_bundle_sha256)}</p>
-        </div>"""
+        <aside class="bg-[#F6F3EC] border border-[#E5DFD3] rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-widest text-[#A16207]">Why NOT B? &mdash; Falsification Receipt</div>
+            <div>
+              <div class="text-xs font-medium text-[#78716C] uppercase tracking-wide">Runner-Up Ruled Out</div>
+              <p class="mt-1 text-[15px] leading-relaxed font-medium text-[#1C1917]">{html.escape(fr.runner_up_hypothesis)}</p>
+            </div>
+            <div>
+              <div class="text-xs font-medium text-[#78716C] uppercase tracking-wide">Disproving Evidence</div>
+              <p class="mt-1 text-[14.5px] leading-relaxed text-[#44403C]">{html.escape(fr.disproving_metric)}</p>
+              <span class="inline-block mt-1.5 px-2 py-0.5 rounded bg-white border border-[#E5DFD3] text-xs font-mono text-[#57534E]">Ref: {html.escape(fr.disproving_evidence_id)}</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[#E5DFD3]">
+            <div class="text-xs font-medium text-[#78716C]">Evidence Bundle SHA-256</div>
+            <div class="mt-1 text-xs font-mono text-[#57534E] break-all leading-relaxed">{html.escape(fr.evidence_bundle_sha256)}</div>
+          </div>
+        </aside>"""
+    else:
+        falsification_html = """
+        <aside class="bg-[#F6F3EC] border border-[#E5DFD3] rounded-2xl p-6 flex items-center justify-center text-center">
+          <p class="text-[14.5px] text-[#78716C]">No competing runner-up hypothesis required falsification for this scenario.</p>
+        </aside>"""
 
     val_badges = ""
     if rem:
         for vname, vinfo in rem.validator_results.items():
             st = vinfo.get("status", "UNKNOWN")
-            vcls = "bg-emerald-900/70 text-emerald-300 border-emerald-500/40" if st == "PASS" else "bg-red-900/70 text-red-300 border-red-500/40"
-            val_badges += f'<span class="px-2 py-0.5 rounded text-xs font-mono border {vcls}">{html.escape(vname)}: {html.escape(st)}</span> '
+            vcls = (
+                "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                if st == "PASS"
+                else "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+            )
+            val_badges += f'<span class="px-2.5 py-1 rounded-lg text-xs font-medium border {vcls}">{html.escape(vname)}: {html.escape(st)}</span>'
 
     rem_html = ""
     if rem:
-        risks_li = "".join(f"<li>{html.escape(r)}</li>" for r in rem.risks) or "<li>None</li>"
+        risks_li = "".join(f"<li>{html.escape(r)}</li>" for r in rem.risks) or "<li>None identified.</li>"
+        clean_patch = _clean_code_fences(rem.proposed_change)
         rem_html = f"""
-        <div class="bg-slate-900 border border-slate-800 rounded-lg p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Proposed Remediation ({html.escape(rem.action_type)})</h2>
-            <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-900/70 text-amber-200 border border-amber-500/50">STATUS: NOT_APPLIED (ADVISORY ONLY)</span>
+        <section class="bg-white border border-[#E7E2D8] rounded-2xl p-7 shadow-[0_1px_3px_rgba(28,25,23,0.04)] space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-[#C96442]">Proposed Remediation</div>
+              <h2 class="mt-1 text-xl font-semibold text-[#1C1917]">{html.escape(rem.action_type.replace('_', ' ').title())}</h2>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
+              STATUS: NOT_APPLIED &middot; Advisory Only
+            </span>
           </div>
-          <p class="mt-2 text-xs text-slate-400">Target: <code class="text-slate-200">{html.escape(rem.target_component)}</code></p>
-          <div class="mt-2 flex flex-wrap gap-1.5">{val_badges}</div>
-          <pre class="mt-3 bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap">{html.escape(rem.proposed_change)}</pre>
-          <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="bg-slate-950/60 p-2.5 rounded border border-slate-800"><strong class="text-rose-300">Risks:</strong><ul class="list-disc ml-4 mt-1 text-slate-300">{risks_li}</ul></div>
-            <div class="bg-slate-950/60 p-2.5 rounded border border-slate-800"><strong class="text-sky-300">Validation:</strong><p class="mt-1 text-slate-300">{html.escape(rem.validation_approach)}</p></div>
-            <div class="bg-slate-950/60 p-2.5 rounded border border-slate-800"><strong class="text-amber-300">Rollback Plan:</strong><p class="mt-1 text-slate-300">{html.escape(rem.rollback_plan)}</p></div>
+
+          <div class="flex flex-wrap items-center gap-2.5 text-sm text-[#57534E]">
+            <span>Target:</span>
+            <code class="px-2.5 py-1 rounded-lg bg-[#F5F2EB] text-[#1C1917] font-mono text-[13.5px]">{html.escape(rem.target_component)}</code>
+            {val_badges}
           </div>
-        </div>"""
+
+          <pre class="bg-[#F6F4EE] border border-[#E5DFD3] rounded-xl p-5 text-[14px] leading-relaxed font-mono text-[#1C1917] overflow-x-auto whitespace-pre-wrap">{html.escape(clean_patch)}</pre>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#991B1B]">Risks</div>
+              <ul class="mt-2 list-disc ml-4 space-y-1.5 text-[14.5px] leading-relaxed text-[#44403C]">{risks_li}</ul>
+            </div>
+            <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#075985]">Validation Plan</div>
+              <p class="mt-2 text-[14.5px] leading-relaxed text-[#44403C]">{html.escape(rem.validation_approach)}</p>
+            </div>
+            <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#92400E]">Rollback Plan</div>
+              <p class="mt-2 text-[14.5px] leading-relaxed text-[#44403C]">{html.escape(rem.rollback_plan)}</p>
+            </div>
+          </div>
+        </section>"""
 
     timeline_li = "".join(
-        f'<li class="text-xs text-slate-300"><code class="text-cyan-300">{html.escape(str(ev.get("utc_ts","")))}</code> — {html.escape(str(ev.get("event", ev.get("summary",""))))} <code class="text-slate-400">[{html.escape(str(ev.get("evidence_id","")))}]</code></li>'
+        f'<li class="text-[14.5px] leading-relaxed text-[#44403C]"><code class="text-xs font-mono px-1.5 py-0.5 rounded bg-[#F3EFE8] text-[#1C1917]">{html.escape(str(ev.get("utc_ts","")))}</code> {html.escape(str(ev.get("event", ev.get("summary",""))))} <span class="text-xs font-mono text-[#78716C]">[{html.escape(str(ev.get("evidence_id","")))}]</span></li>'
         for ev in l1.incident_timeline
-    ) or "<li class='text-xs text-slate-500'>No timeline events recorded.</li>"
+    ) or '<li class="text-[14.5px] text-[#78716C]">No timeline events recorded.</li>'
 
     hyp_li = "".join(
-        f'<li class="text-xs text-slate-300"><strong>{html.escape(h.id)}</strong> <span class="font-mono text-indigo-300">[{html.escape(h.status)} | {h.score:.2f}]</span> {html.escape(h.statement)}</li>'
+        f'<li class="text-[14.5px] leading-relaxed text-[#44403C]"><strong>{html.escape(h.id)}</strong> <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[#F3EFE8] text-[#57534E]">{html.escape(h.status)} &middot; {h.score:.2f}</span> {html.escape(h.statement)}</li>'
         for h in l1.evaluated_hypotheses
-    ) or "<li class='text-xs text-slate-500'>No hypotheses recorded.</li>"
+    ) or '<li class="text-[14.5px] text-[#78716C]">No hypotheses recorded.</li>'
 
     ev_li = "".join(
-        f'<li class="text-xs text-slate-300"><code class="text-emerald-300">{html.escape(e.evidence_id)}</code> (<code class="text-slate-400">{html.escape(e.span_id)}</code> | {html.escape(e.source)}) — {html.escape(e.summary)}</li>'
+        f'<li class="text-[14.5px] leading-relaxed text-[#44403C] py-1.5 border-b border-[#F1EDE5] last:border-0"><code class="text-xs font-mono px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46]">{html.escape(e.evidence_id)}</code> <span class="text-xs font-mono text-[#78716C]">{html.escape(e.source)}</span> &mdash; {html.escape(e.summary)}</li>'
         for e in l1.evidence_references
-    ) or "<li class='text-xs text-slate-500'>No evidence references recorded.</li>"
+    ) or '<li class="text-[14.5px] text-[#78716C]">No evidence references recorded.</li>'
 
     missing_li = "".join(
-        f'<li class="text-xs text-amber-200">{html.escape(m)}</li>' for m in l1.missing_evidence_and_limitations
-    ) or "<li class='text-xs text-slate-500'>None.</li>"
+        f'<li class="text-[14.5px] leading-relaxed text-[#92400E]">{html.escape(m)}</li>'
+        for m in l1.missing_evidence_and_limitations
+    ) or '<li class="text-[14.5px] text-[#78716C]">None &mdash; all required evidence modalities covered.</li>'
 
     receipt_banner = ""
     if gate.audit_receipt_sha256:
-        note_html = f" | Note: {html.escape(gate.operator_note)}" if gate.operator_note else ""
-        receipt_banner = (
-            f'<div class="mt-2 p-2.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-xs text-emerald-200 font-mono">'
-            f'Gate Decision: <strong>{html.escape(gate.status)}</strong> | Auto-Execute: <strong>FALSE</strong>{note_html} | '
-            f'Audit Receipt SHA-256: {html.escape(gate.audit_receipt_sha256)}</div>'
-        )
+        note_html = f" &middot; Note: {html.escape(gate.operator_note)}" if gate.operator_note else ""
+        receipt_banner = f"""
+        <div class="mt-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 text-sm text-[#065F46] space-y-1">
+          <div class="font-semibold">Decision Recorded: {html.escape(gate.status)} &middot; Auto-Execute: FALSE{note_html}</div>
+          <div class="text-xs font-mono text-[#047857] break-all">Audit Receipt SHA-256: {html.escape(gate.audit_receipt_sha256)}</div>
+        </div>"""
+
+    conf_pct = int(round(l1.confidence_score * 100))
 
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sakshi HITL — {html.escape(selected_id)}</title>
+  <title>Sakshi &mdash; {html.escape(selected_id)}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {{
+      background-color: #FAF8F4;
+      color: #1C1917;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }}
+    .brand-serif {{ font-family: Georgia, "Times New Roman", serif; }}
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-6">
-  <div class="max-w-6xl mx-auto space-y-4">
-    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
+<body class="min-h-screen antialiased pb-16">
+  <header class="sticky top-0 z-20 bg-[#FAF8F4]/95 backdrop-blur border-b border-[#E7E2D8]">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-baseline gap-3">
+        <span class="brand-serif text-2xl font-semibold tracking-tight text-[#1C1917]">Sakshi</span>
+        <span class="text-sm text-[#78716C]">Read-Only Incident Intelligence</span>
+      </div>
       <div class="flex flex-wrap items-center gap-2.5">
-        <span class="text-lg font-extrabold text-indigo-400 tracking-tight">SAKSHI</span>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {sev_cls}">{html.escape(l1.severity)}</span>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-200">{html.escape(l1.rca_status)}</span>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-950 text-cyan-300 border border-cyan-500/40">Confidence: {html.escape(l1.confidence_level)} ({l1.confidence_score:.2f})</span>
-        {injection_badge}
-        {hallucination_pill}
+        <label for="incSelect" class="text-sm font-medium text-[#57534E]">Scenario:</label>
+        <select id="incSelect" onchange="window.location='/?incident='+this.value"
+          class="bg-white border border-[#D6D0C4] rounded-xl px-3.5 py-2 text-sm font-medium text-[#1C1917] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#C96442]/30">
+          {options_html}
+        </select>
+        <a href="/api/incidents/{html.escape(selected_id)}/json" target="_blank"
+          class="px-3.5 py-2 rounded-xl bg-white border border-[#D6D0C4] hover:bg-[#F3EFE8] text-sm font-medium text-[#44403C]">JSON</a>
+        <a href="/api/incidents/{html.escape(selected_id)}/md" target="_blank"
+          class="px-3.5 py-2 rounded-xl bg-white border border-[#D6D0C4] hover:bg-[#F3EFE8] text-sm font-medium text-[#44403C]">Markdown</a>
       </div>
-      <div class="flex items-center gap-2">
-        <select onchange="window.location='/?incident='+this.value" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-slate-200">{options_html}</select>
-        <a href="/api/incidents/{html.escape(selected_id)}/json" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">JSON</a>
-        <a href="/api/incidents/{html.escape(selected_id)}/md" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">MD</a>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">One-Screen Root Cause Diagnosis (Read-Only Verified)</div>
-        <p class="text-sm"><strong class="text-slate-300">What:</strong> {html.escape(l1.what_went_wrong)}</p>
-        <p class="text-sm"><strong class="text-slate-300">Where:</strong> <code class="text-cyan-300">{html.escape(l1.where_it_occurred)}</code></p>
-        <p class="text-sm"><strong class="text-slate-300">Why:</strong> {html.escape(l1.why_it_happened)}</p>
-        <p class="text-xs text-slate-400"><strong>Causal Chain:</strong> {html.escape(" -> ".join(l1.causal_chain))}</p>
-        <p class="text-xs text-slate-400"><strong>Severity Justification:</strong> {html.escape(l1.severity_justification)}</p>
+  <main class="max-w-5xl mx-auto px-6 pt-7 space-y-6">
+    <!-- Status & Trust Strip -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold border {sev_cls}">{html.escape(l1.severity)}</span>
+      <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold border {status_cls}">{html.escape(l1.rca_status)}</span>
+      <span class="px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-[#E7E2D8] text-[#44403C]">
+        Confidence: <strong class="text-[#1C1917]">{html.escape(l1.confidence_level)} ({conf_pct}%)</strong>
+      </span>
+      <span class="px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-[#E7E2D8] text-[#57534E]">
+        Hallucination Interception: Stripped {l1.unverified_claims_stripped} unverified claims
+      </span>
+    </div>
+
+    {injection_banner}
+
+    <!-- Section 1: One-Screen Root Cause Diagnosis + Why NOT B? -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white border border-[#E7E2D8] rounded-2xl p-7 shadow-[0_1px_3px_rgba(28,25,23,0.04)] space-y-5">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-widest text-[#C96442]">Root Cause Diagnosis &middot; Read-Only Verified</div>
+          <h1 class="mt-1.5 text-xl font-semibold text-[#1C1917] leading-snug">{html.escape(l1.what_went_wrong)}</h1>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Where It Occurred</div>
+            <div class="mt-1.5 font-mono text-[14.5px] font-medium text-[#1C1917] break-words">{html.escape(l1.where_it_occurred)}</div>
+          </div>
+          <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Failure Class</div>
+            <div class="mt-1.5 text-[14.5px] font-medium text-[#1C1917]">{html.escape(l1.failure_class.replace('_', ' ').title())}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-[#78716C]">Why It Happened</div>
+          <p class="mt-1.5 text-[15px] leading-relaxed text-[#292524]">{html.escape(l1.why_it_happened)}</p>
+        </div>
+
+        <div class="pt-2 border-t border-[#F1EDE5]">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[#78716C] mb-3">Verified Causal Chain</div>
+          <ol class="space-y-2.5">{causal_steps_html}</ol>
+        </div>
+
+        <p class="text-sm text-[#78716C] pt-1"><strong class="text-[#57534E]">Severity Rationale:</strong> {html.escape(l1.severity_justification)}</p>
       </div>
-      {falsification_html or '<div class="bg-slate-900 border border-slate-800 rounded-lg p-4 text-xs text-slate-400">No runner-up falsification receipt attached.</div>'}
+
+      {falsification_html}
     </section>
 
+    <!-- Section 2: Proposed Remediation -->
     {rem_html}
 
-    <section class="bg-slate-900 border border-indigo-500/40 rounded-lg p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-300">Mandatory Human Approval Gate (Authenticated | Zero Auto-Execution)</h2>
-        <span class="text-xs font-mono text-slate-400">Current Gate: <strong class="text-white">{html.escape(gate.status)}</strong></span>
+    <!-- Section 3: Mandatory Human Approval Gate -->
+    <section class="bg-white border-2 border-[#E5DDD0] rounded-2xl p-7 shadow-[0_1px_3px_rgba(28,25,23,0.04)]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-widest text-[#C96442]">Human-in-the-Loop Gate</div>
+          <h2 class="mt-1 text-xl font-semibold text-[#1C1917]">Engineer Decision Required</h2>
+          <p class="mt-1 text-sm text-[#57534E]">Sakshi is strictly read-only. Approving writes an immutable SHA-256 audit receipt and never executes changes.</p>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#F5F2EB] text-[#1C1917] border border-[#E5DFD3]">
+          Gate: {html.escape(gate.status)}
+        </span>
       </div>
-      <div class="mt-3 flex flex-col md:flex-row gap-2">
-        <input id="opToken" type="password" placeholder="Operator Bearer Token..." class="w-48 bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-100">
-        <input id="opNote" type="text" placeholder="Optional operator note or follow-up question..." class="flex-1 bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-100">
-        <button onclick="sendDecision('APPROVE')" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">APPROVE (Receipt Only)</button>
-        <button onclick="sendDecision('REJECT')" class="px-4 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">REJECT</button>
-        <button onclick="sendDecision('REQUEST_MORE_INVESTIGATION')" class="px-4 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white">REQUEST MORE INVESTIGATION</button>
+
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="opToken" type="password" placeholder="Operator token (e.g. demo123)"
+          class="bg-[#FAF8F4] border border-[#D6D0C4] rounded-xl px-4 py-2.5 text-[15px] text-[#1C1917] placeholder-[#A8A29E] focus:outline-none focus:ring-2 focus:ring-[#C96442]/30">
+        <input id="opNote" type="text" placeholder="Optional note or follow-up instruction..."
+          class="md:col-span-2 bg-[#FAF8F4] border border-[#D6D0C4] rounded-xl px-4 py-2.5 text-[15px] text-[#1C1917] placeholder-[#A8A29E] focus:outline-none focus:ring-2 focus:ring-[#C96442]/30">
       </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button onclick="sendDecision('APPROVE')"
+          class="px-5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-sm font-semibold text-white transition">
+          Approve (Receipt Only)
+        </button>
+        <button onclick="sendDecision('REJECT')"
+          class="px-5 py-2.5 rounded-xl bg-white hover:bg-[#FEF2F2] border border-[#FCA5A5] text-sm font-semibold text-[#B91C1C] transition">
+          Reject
+        </button>
+        <button onclick="sendDecision('REQUEST_MORE_INVESTIGATION')"
+          class="px-5 py-2.5 rounded-xl bg-white hover:bg-[#FFFBEB] border border-[#FCD34D] text-sm font-semibold text-[#92400E] transition">
+          Request More Investigation
+        </button>
+      </div>
+
       <div id="decisionResult">{receipt_banner}</div>
     </section>
 
-    <section class="space-y-2">
-      <details class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-        <summary class="cursor-pointer text-xs font-bold uppercase text-slate-300">Timeline, Hypotheses & Missing Evidence</summary>
-        <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div><h3 class="text-xs font-semibold text-cyan-400 mb-1">Timeline</h3><ul class="space-y-1">{timeline_li}</ul></div>
-          <div><h3 class="text-xs font-semibold text-indigo-400 mb-1">Evaluated Hypotheses</h3><ul class="space-y-1">{hyp_li}</ul></div>
-          <div><h3 class="text-xs font-semibold text-amber-400 mb-1">Missing Evidence / Limits</h3><ul class="space-y-1">{missing_li}</ul></div>
+    <!-- Section 4: Expandable Audit Details -->
+    <section class="space-y-3">
+      <details class="bg-white border border-[#E7E2D8] rounded-2xl p-5">
+        <summary class="cursor-pointer text-[15px] font-semibold text-[#1C1917] select-none">
+          Timeline, Evaluated Hypotheses &amp; Missing Evidence
+        </summary>
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-2">Incident Timeline</h3>
+            <ul class="space-y-2">{timeline_li}</ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-2">Evaluated Hypotheses</h3>
+            <ul class="space-y-2">{hyp_li}</ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-2">Missing Evidence &amp; Limits</h3>
+            <ul class="space-y-2">{missing_li}</ul>
+          </div>
         </div>
       </details>
-      <details class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-        <summary class="cursor-pointer text-xs font-bold uppercase text-slate-300">Evidence Ledger ({len(l1.evidence_references)} retrieved spans)</summary>
-        <ul class="mt-2 space-y-1">{ev_li}</ul>
+
+      <details class="bg-white border border-[#E7E2D8] rounded-2xl p-5">
+        <summary class="cursor-pointer text-[15px] font-semibold text-[#1C1917] select-none">
+          Evidence Ledger ({len(l1.evidence_references)} verified read-only spans)
+        </summary>
+        <ul class="mt-4">{ev_li}</ul>
       </details>
-      <details class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-        <summary class="cursor-pointer text-xs font-bold uppercase text-slate-300">Reasoning Trace & Usage Telemetry</summary>
-        <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <pre class="bg-slate-950 border border-slate-800 rounded p-2.5 text-[11px] text-slate-300 overflow-x-auto max-h-64">{html.escape(trace_raw or 'No reasoning_trace.jsonl found.')}</pre>
-          <pre class="bg-slate-950 border border-slate-800 rounded p-2.5 text-[11px] text-slate-300 overflow-x-auto max-h-64">{html.escape(usage_raw or 'No usage_declaration.json found.')}</pre>
+
+      <details class="bg-white border border-[#E7E2D8] rounded-2xl p-5">
+        <summary class="cursor-pointer text-[15px] font-semibold text-[#1C1917] select-none">
+          Observable Reasoning Trace &amp; Usage Telemetry
+        </summary>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-2">reasoning_trace.jsonl</div>
+            <pre class="bg-[#F6F4EE] border border-[#E5DFD3] rounded-xl p-4 text-xs font-mono text-[#292524] overflow-x-auto max-h-72">{html.escape(trace_raw or 'No reasoning_trace.jsonl found.')}</pre>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#78716C] mb-2">usage_declaration.json</div>
+            <pre class="bg-[#F6F4EE] border border-[#E5DFD3] rounded-xl p-4 text-xs font-mono text-[#292524] overflow-x-auto max-h-72">{html.escape(usage_raw or 'No usage_declaration.json found.')}</pre>
+          </div>
         </div>
       </details>
     </section>
-  </div>
+  </main>
+
   <script>
     async function sendDecision(action) {{
       const token = document.getElementById('opToken').value;
@@ -306,7 +470,7 @@ def _render_dashboard_html(
       if (res.ok) {{
         window.location.reload();
       }} else {{
-        alert('Error (' + res.status + '): ' + JSON.stringify(data));
+        alert('Error (' + res.status + '): ' + (data.detail || JSON.stringify(data)));
       }}
     }}
   </script>
