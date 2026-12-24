@@ -33,7 +33,11 @@ from sakshi.security.ro_broker import ReadOnlyBroker
 from sakshi.verifier.stage1_deterministic import verify_stage1
 from sakshi.verifier.stage2_entailment import verify_stage2
 
-_ERROR_KEYWORDS = ("error", "fail", "exception", "timeout", "denied", "401", "403", "429", "500", "503", "oom", "column", "null", "missing")
+_ERROR_KEYWORDS = (
+    "error", "fail", "exception", "timeout", "denied", "401", "403", "429", "500", "503",
+    "oom", "column", "null", "missing", "skew", "negative", "empty", "retry",
+)
+_BENIGN_PHRASES = ("0 errors", "no errors", "0 error", "healthcheck ok", "returned to baseline")
 
 
 def _extract_error_logs(ledger: EvidenceLedger) -> list[tuple[str, dict[str, Any]]]:
@@ -45,7 +49,12 @@ def _extract_error_logs(ledger: EvidenceLedger) -> list[tuple[str, dict[str, Any
         for row in logs:
             level = str(row.get("level", "")).upper()
             msg = str(row.get("message", row.get("msg", "")))
-            if level in ("ERROR", "CRITICAL", "FATAL") or any(k in msg.lower() for k in _ERROR_KEYWORDS):
+            msg_low = msg.lower()
+            if level in ("ERROR", "CRITICAL", "FATAL"):
+                hits.append((entry.ref.evidence_id, row))
+            elif level == "WARN" and any(k in msg_low for k in _ERROR_KEYWORDS):
+                hits.append((entry.ref.evidence_id, row))
+            elif level not in ("INFO", "DEBUG") and any(k in msg_low for k in _ERROR_KEYWORDS) and not any(b in msg_low for b in _BENIGN_PHRASES):
                 hits.append((entry.ref.evidence_id, row))
     return hits
 
@@ -64,9 +73,24 @@ def _extract_failed_pipelines(ledger: EvidenceLedger) -> list[tuple[str, dict[st
 
 
 def _extract_anomalous_metrics(ledger: EvidenceLedger) -> tuple[list[tuple[str, dict[str, Any]]], list[tuple[str, dict[str, Any]]]]:
-    """Separate anomalous post-onset metrics from healthy baseline-matching metrics."""
+    """Separate anomalous post-onset metrics from healthy baseline-matching metrics (long & wide format)."""
     anomalous: list[tuple[str, dict[str, Any]]] = []
     healthy: list[tuple[str, dict[str, Any]]] = []
+    wide_substr_thresholds: list[tuple[str, float]] = [
+        ("error_rate", 0.05),
+        ("memory_util", 90.0),
+        ("cpu_util", 95.0),
+        ("freshness_lag", 1800.0),
+        ("latency_p95", 5000.0),
+        ("null_rate", 0.10),
+        ("null_pct", 10.0),
+        ("duplicate", 0.05),
+        ("clock_skew", 60.0),
+        ("negative_", 1.0),
+        ("429", 0.05),
+        ("5xx", 0.05),
+        ("oom", 1.0),
+    ]
     for entry in ledger.all_entries():
         if entry.ref.source != "query_metrics":
             continue
@@ -80,7 +104,22 @@ def _extract_anomalous_metrics(ledger: EvidenceLedger) -> tuple[list[tuple[str, 
                 f_base = float(base) if base is not None else None
             except (ValueError, TypeError):
                 f_val, f_base = None, None
-            if status in ("ANOMALY", "BREACH", "CRITICAL", "DEGRADED"):
+            is_wide_anom = False
+            for k, v in pt.items():
+                if v is None or k in ("utc_ts", "timestamp", "component", "service", "status"):
+                    continue
+                k_low = str(k).lower()
+                for sub, thresh in wide_substr_thresholds:
+                    if sub in k_low:
+                        try:
+                            if float(v) >= thresh:
+                                is_wide_anom = True
+                                break
+                        except (ValueError, TypeError):
+                            pass
+                if is_wide_anom:
+                    break
+            if status in ("ANOMALY", "BREACH", "CRITICAL", "DEGRADED") or is_wide_anom:
                 anomalous.append((entry.ref.evidence_id, pt))
             elif f_val is not None and f_base is not None and f_base > 0 and abs(f_val - f_base) / f_base >= 0.5:
                 anomalous.append((entry.ref.evidence_id, pt))
@@ -110,7 +149,7 @@ def node_triage(
     ledger: EvidenceLedger,
     trace: TraceLogger,
 ) -> None:
-    """Bounded initial triage pass: dependency graph, metrics, pipeline runs, and recent deploys."""
+    """Bounded initial triage pass: dependency graph, metrics, pipeline runs, and recent logs."""
     comp = state.primary_component
     ledger.advance_turn()
 
@@ -121,13 +160,18 @@ def node_triage(
     state.affected_components = list(dict.fromkeys([comp, *state.downstream_dependencies]))
     state.tools_executed.append("get_dependency_graph")
 
-    broker.query_metrics(comp)
+    # Query component metrics/logs; if bundle carries multi-service telemetry, also capture "*"
+    m_res = broker.query_metrics(comp)
+    if m_res["data"].get("count", 0) == 0 and broker.bundle_data.get("metrics"):
+        broker.query_metrics("*")
     state.tools_executed.append("query_metrics")
 
     broker.get_pipeline_runs(comp if comp != "unknown_component" else None)
     state.tools_executed.append("get_pipeline_runs")
 
-    broker.query_logs(comp if comp != "unknown_component" else "*")
+    l_res = broker.query_logs(comp if comp != "unknown_component" else "*")
+    if l_res["data"].get("count", 0) == 0 and broker.bundle_data.get("logs"):
+        broker.query_logs("*")
     state.tools_executed.append("query_logs")
 
     trace.log(
@@ -148,14 +192,22 @@ def node_detect(
     failed_pipes = _extract_failed_pipelines(ledger)
     anom_metrics, healthy_metrics = _extract_anomalous_metrics(ledger)
 
+    # Check if we actually retrieved healthy metrics directly corroborating the alerted component
+    comp_base = state.primary_component.split(":", 1)[-1].lower()
+    corroborating_healthy = [
+        (eid, pt)
+        for eid, pt in healthy_metrics
+        if comp_base in str(pt.get("component", pt.get("service", ""))).lower()
+    ]
+
     # Hard invariant: FALSE_ALARM requires ZERO failed pipelines, ZERO error logs,
-    # ZERO anomalous metrics, AND positive corroborating healthy telemetry.
-    if not failed_pipes and not err_logs and not anom_metrics and healthy_metrics:
+    # ZERO anomalous metrics, AND positive corroborating healthy telemetry for the alerted component.
+    if not failed_pipes and not err_logs and not anom_metrics and corroborating_healthy:
         state.is_real_incident = False
         state.severity = "NONE"
-        state.false_alarm_evidence_refs = list(dict.fromkeys(eid for eid, _ in healthy_metrics))
+        state.false_alarm_evidence_refs = list(dict.fromkeys(eid for eid, _ in corroborating_healthy))
         state.severity_justification = (
-            f"Corroborated false alarm: {len(healthy_metrics)} metric checks within baseline, "
+            f"Corroborated false alarm: {len(corroborating_healthy)} metric checks within baseline, "
             "0 failed pipeline runs, 0 error logs."
         )
     else:
@@ -539,9 +591,15 @@ def node_diagnose_and_verify(
     if state.budget_tripped and state.budget_trip_reason:
         missing_list.append(f"Investigation truncated by budget circuit-breaker: {state.budget_trip_reason}")
 
-    if not s1.verified_claims or state.budget_tripped or (len(missing_modalities) >= total_req):
+    has_failure_telemetry = bool(
+        _extract_error_logs(ledger) or _extract_failed_pipelines(ledger) or _extract_anomalous_metrics(ledger)[0]
+    )
+    if not has_failure_telemetry:
+        missing_list.append("No active error logs, failed pipeline runs, or anomalous metrics retrieved for the alerted component.")
+
+    if not s1.verified_claims or not has_failure_telemetry or state.budget_tripped or (len(missing_modalities) >= total_req):
         rca_status = "INCONCLUSIVE"
-        conf_level = "INCONCLUSIVE" if not s1.verified_claims else "LOW"
+        conf_level = "LOW" if (s1.verified_claims or not has_failure_telemetry) else "INCONCLUSIVE"
         conf_score = min(conf_score, 0.35)
     elif conf_score >= 0.72 and s1.status == "PASS" and s2.entailment_status != "FAIL":
         rca_status = "DIAGNOSED"

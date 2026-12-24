@@ -7,6 +7,12 @@ __pycache__/
 .ruff_cache/
 .env
 outputs/
+bundles/
+demo_platform/db/
+demo_platform/logs/
+demo_platform/metrics/
+demo_platform/past_incidents/
+demo_platform/repo/
 *.db-journal
 *.db-wal
 .DS_Store

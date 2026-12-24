@@ -96,7 +96,7 @@ class PlaybookRegistry:
             conf = min(0.95, 0.35 + 0.22 * hits)
             scored.append((conf, pb))
 
-        scored.sort(key=lambda pair: pair[0], reverse=True)
+        scored.sort(key=lambda pair: (pair[0], pair[1].class_id != "data_pipeline_failure"), reverse=True)
         if not scored or scored[0][0] < min_confidence:
             assert self.fallback is not None
             top_conf = scored[0][0] if scored else 0.30

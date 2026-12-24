@@ -226,6 +226,16 @@ class ReadOnlyBroker:
         finally:
             conn.close()
 
+    @staticmethod
+    def _matches_target(target: str, candidate: str) -> bool:
+        if not target or target == "*":
+            return True
+        t_low = target.lower()
+        c_low = candidate.lower()
+        t_base = t_low.split(":", 1)[-1]
+        c_base = c_low.split(":", 1)[-1]
+        return t_low in c_low or t_base in c_low or (c_base and c_base in t_base)
+
     # ── 9 Atomic Read-Only Tool Primitives (ReadOnlyBrokerProtocol) ──────────
 
     def query_logs(self, service: str, start_utc: str = "", end_utc: str = "", limit: int = 50) -> dict[str, Any]:
@@ -234,16 +244,16 @@ class ReadOnlyBroker:
 
         # 1. Check bundle_data logs first (for schema-agnostic judge bundles)
         for item in self.bundle_data.get("logs", []):
-            if not service or service.lower() in str(item.get("service", "")).lower() or service == "*":
+            if self._matches_target(service, str(item.get("service", item.get("component", "")))):
                 entries.append(item)
 
-        # 2. Check platform_dir/logs/*.jsonl or *.log
+        # 2. Check platform_dir/logs/*.jsonl or *.log (only if bundle had no logs or wildcard query)
         logs_dir = self.platform_dir / "logs"
-        if logs_dir.exists():
+        if logs_dir.exists() and not self.bundle_data.get("logs"):
             for fp in sorted(logs_dir.iterdir()):
                 if not fp.is_file():
                     continue
-                if service and service != "*" and service.lower() not in fp.stem.lower() and fp.suffix == ".log":
+                if service and service != "*" and not self._matches_target(service, fp.stem) and fp.suffix == ".log":
                     continue
                 for line in fp.read_text(encoding="utf-8", errors="replace").splitlines():
                     line = line.strip()
@@ -253,7 +263,7 @@ class ReadOnlyBroker:
                         parsed = json.loads(line)
                     except json.JSONDecodeError:
                         parsed = {"service": fp.stem, "level": "INFO", "message": line, "utc_ts": ""}
-                    if not service or service == "*" or service.lower() in str(parsed.get("service", fp.stem)).lower():
+                    if self._matches_target(service, str(parsed.get("service", fp.stem))):
                         entries.append(parsed)
 
         if start_utc:
@@ -274,17 +284,17 @@ class ReadOnlyBroker:
         self._check_budget("query_metrics")
         points: list[dict[str, Any]] = []
         for item in self.bundle_data.get("metrics", []):
-            if not component or component == "*" or component.lower() in str(item.get("component", "")).lower():
+            if self._matches_target(component, str(item.get("component", item.get("service", "")))):
                 points.append(item)
 
         metrics_dir = self.platform_dir / "metrics"
-        if metrics_dir.exists():
+        if metrics_dir.exists() and not self.bundle_data.get("metrics"):
             for fp in sorted(metrics_dir.glob("*.json")):
                 try:
                     loaded = json.loads(fp.read_text(encoding="utf-8"))
                     items = loaded if isinstance(loaded, list) else loaded.get("metrics", [loaded])
                     for item in items:
-                        if not component or component == "*" or component.lower() in str(item.get("component", fp.stem)).lower():
+                        if self._matches_target(component, str(item.get("component", fp.stem))):
                             points.append(item)
                 except (json.JSONDecodeError, OSError):
                     continue

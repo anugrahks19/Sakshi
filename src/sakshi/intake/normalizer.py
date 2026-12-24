@@ -63,9 +63,16 @@ def _normalize_alert(raw: dict[str, Any], default_id: str) -> dict[str, Any]:
             or raw.get("resource")
             or "unknown_component"
         ),
-        "message": str(raw.get("message") or raw.get("summary") or raw.get("description") or raw.get("title") or ""),
+        "message": str(
+            raw.get("message")
+            or raw.get("signal")
+            or raw.get("summary")
+            or raw.get("description")
+            or raw.get("title")
+            or ""
+        ),
         "utc_ts": str(raw.get("utc_ts") or raw.get("timestamp") or raw.get("received_at_utc") or _utc_now()),
-        "severity_hint": str(raw.get("severity") or raw.get("priority") or ""),
+        "severity_hint": str(raw.get("severity") or raw.get("severity_hint") or raw.get("priority") or ""),
         "source": str(raw.get("source") or "monitoring_alert"),
         "raw": raw,
     }
@@ -97,6 +104,18 @@ def _ingest_dict(data: dict[str, Any], bundle: NormalizedBundle, stem: str) -> N
         bundle.dependency_graph = data["dependency_graph"]
     if isinstance(data.get("git_commits"), list):
         bundle.git_commits.extend(x for x in data["git_commits"] if isinstance(x, dict))
+    if isinstance(data.get("git_diff"), dict):
+        gd = dict(data["git_diff"])
+        if "commit_sha" in gd and "sha" not in gd:
+            gd["sha"] = gd["commit_sha"]
+        bundle.git_commits.append(gd)
+    elif isinstance(data.get("git_diff"), list):
+        for gd in data["git_diff"]:
+            if isinstance(gd, dict):
+                item = dict(gd)
+                if "commit_sha" in item and "sha" not in item:
+                    item["sha"] = item["commit_sha"]
+                bundle.git_commits.append(item)
     if isinstance(data.get("configs"), dict):
         for k, v in data["configs"].items():
             bundle.configs[str(k)] = v if isinstance(v, str) else json.dumps(v, indent=2)
@@ -104,6 +123,8 @@ def _ingest_dict(data: dict[str, Any], bundle: NormalizedBundle, stem: str) -> N
         bundle.schemas.update(data["schemas"])
     if isinstance(data.get("cloud_status"), list):
         bundle.cloud_status.extend(x for x in data["cloud_status"] if isinstance(x, dict))
+    elif isinstance(data.get("cloud_status"), dict):
+        bundle.cloud_status.append(data["cloud_status"])
     if isinstance(data.get("past_incidents"), list):
         bundle.past_incidents.extend(x for x in data["past_incidents"] if isinstance(x, dict))
 
