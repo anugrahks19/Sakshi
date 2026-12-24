@@ -1,24 +1,25 @@
-"""Consent-Integrity One-Screen HITL Web Dashboard (FastAPI + single-page HTML/Tailwind).
+"""Consent-Integrity One-Screen HITL Web Dashboard (FastAPI + single-page HTML/Tailwind, v2.2).
 
-Features:
-  - Renders deterministically from `outputs/<incident_id>/approval_package.json`.
-  - Above-the-fold 1-screen Action Card (<30s scan): Severity, What/Where/Why, Confidence,
-    Proposed Change (NOT_APPLIED), Validator PASS/FAIL badges, Risks, Rollback, HITL Buttons.
-  - Judge Hook 1: "Why NOT B?" Falsification Receipt card.
-  - Judge Hook 2: Red "Telemetry Injection Blocked" badge when injection_flags_detected > 0.
-  - Judge Hook 3: Live "Hallucination Interception" pill (`Stripped N unverified claims`).
-  - Expandable Drawers: Timeline, Hypotheses, Evidence Ledger, Reasoning Trace, Usage Telemetry.
-  - Hard HITL Boundary: APPROVE writes SHA-256 audit receipt only (NEVER auto-executes).
+Security & Audit Upgrades:
+  - Authenticated decision endpoint (`Authorization: Bearer <token>` or `X-Sakshi-Token`):
+    returns 401 when missing/invalid and 403 when unauthorized; derives `operator_id` strictly
+    from the authenticated principal (never trusts caller-supplied `operator_id`).
+  - Returns HTTP 409 Conflict on illegal terminal transitions (e.g., REJECTED -> APPROVED).
+  - HTML/XSS-escapes all telemetry & operator notes.
+  - Hard HITL Boundary: APPROVE writes immutable SHA-256 audit receipt only (NEVER auto-executes).
 """
 
 from __future__ import annotations
 
+import hmac
 import html
 import json
+import os
+import secrets
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 
@@ -29,8 +30,47 @@ from sakshi.renderer.package_exporter import render_approval_markdown
 
 class DecisionRequest(BaseModel):
     action: DecisionAction
-    operator_id: str = "oncall-engineer"
     operator_note: Optional[str] = None
+    idempotency_key: Optional[str] = None
+    expected_version: Optional[int] = None
+    reopen: bool = False
+
+
+def _load_operator_tokens(explicit_tokens: Optional[dict[str, str]] = None) -> dict[str, str]:
+    """Load token -> operator_id mapping from explicit arg, env JSON, or ephemeral local token."""
+    if explicit_tokens:
+        return dict(explicit_tokens)
+    raw_env = os.getenv("SAKSHI_OPERATOR_TOKENS", "").strip()
+    if raw_env:
+        try:
+            parsed = json.loads(raw_env)
+            if isinstance(parsed, dict) and parsed:
+                return {str(k): str(v) for k, v in parsed.items()}
+        except json.JSONDecodeError:
+            pass
+    demo_tok = os.getenv("SAKSHI_DEMO_TOKEN", "").strip() or secrets.token_urlsafe(24)
+    return {demo_tok: "oncall-engineer"}
+
+
+def _authenticate_operator(
+    tokens: dict[str, str],
+    authorization: Optional[str],
+    x_sakshi_token: Optional[str],
+) -> str:
+    presented = ""
+    if authorization and authorization.lower().startswith("bearer "):
+        presented = authorization[7:].strip()
+    elif x_sakshi_token:
+        presented = x_sakshi_token.strip()
+
+    if not presented:
+        raise HTTPException(status_code=401, detail="Authentication required: provide Authorization Bearer token or X-Sakshi-Token")
+
+    for valid_tok, principal in tokens.items():
+        if hmac.compare_digest(presented, valid_tok):
+            return principal
+
+    raise HTTPException(status_code=403, detail="Invalid or unauthorized operator token")
 
 
 def _discover_incidents(output_dir: Path) -> list[str]:
@@ -96,7 +136,6 @@ def _render_dashboard_html(
         for iid in incidents
     )
 
-    # Judge Hook 2: Red Telemetry Injection Blocked badge
     injection_badge = ""
     if l1.injection_flags_detected > 0:
         injection_badge = (
@@ -104,13 +143,11 @@ def _render_dashboard_html(
             f'Telemetry Injection Blocked ({l1.injection_flags_detected})</span>'
         )
 
-    # Judge Hook 3: Hallucination Interception pill
     hallucination_pill = (
         f'<span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-900/80 text-indigo-200 border border-indigo-500/50">'
         f'Hallucination Interception: Stripped {l1.unverified_claims_stripped} unverified claims &rarr; re-grounded</span>'
     )
 
-    # Judge Hook 1: Why NOT B? Falsification Receipt
     falsification_html = ""
     if l1.falsification_receipt:
         fr = l1.falsification_receipt
@@ -122,7 +159,6 @@ def _render_dashboard_html(
           <p class="mt-1 text-[11px] text-slate-400 font-mono">Bundle SHA-256: {html.escape(fr.evidence_bundle_sha256)}</p>
         </div>"""
 
-    # Validators HTML
     val_badges = ""
     if rem:
         for vname, vinfo in rem.validator_results.items():
@@ -170,9 +206,10 @@ def _render_dashboard_html(
 
     receipt_banner = ""
     if gate.audit_receipt_sha256:
+        note_html = f" | Note: {html.escape(gate.operator_note)}" if gate.operator_note else ""
         receipt_banner = (
             f'<div class="mt-2 p-2.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-xs text-emerald-200 font-mono">'
-            f'Gate Decision: <strong>{html.escape(gate.status)}</strong> | Auto-Execute: <strong>FALSE</strong> | '
+            f'Gate Decision: <strong>{html.escape(gate.status)}</strong> | Auto-Execute: <strong>FALSE</strong>{note_html} | '
             f'Audit Receipt SHA-256: {html.escape(gate.audit_receipt_sha256)}</div>'
         )
 
@@ -186,7 +223,6 @@ def _render_dashboard_html(
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-6">
   <div class="max-w-6xl mx-auto space-y-4">
-    <!-- Top Header Strip -->
     <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="text-lg font-extrabold text-indigo-400 tracking-tight">SAKSHI</span>
@@ -203,7 +239,6 @@ def _render_dashboard_html(
       </div>
     </header>
 
-    <!-- One-Screen Diagnosis Card -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">One-Screen Root Cause Diagnosis (Read-Only Verified)</div>
@@ -216,16 +251,15 @@ def _render_dashboard_html(
       {falsification_html or '<div class="bg-slate-900 border border-slate-800 rounded-lg p-4 text-xs text-slate-400">No runner-up falsification receipt attached.</div>'}
     </section>
 
-    <!-- Level 02 Proposed Remediation -->
     {rem_html}
 
-    <!-- Hard HITL Gate Action Bar -->
     <section class="bg-slate-900 border border-indigo-500/40 rounded-lg p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-300">Mandatory Human Approval Gate (Zero Auto-Execution)</h2>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-300">Mandatory Human Approval Gate (Authenticated | Zero Auto-Execution)</h2>
         <span class="text-xs font-mono text-slate-400">Current Gate: <strong class="text-white">{html.escape(gate.status)}</strong></span>
       </div>
       <div class="mt-3 flex flex-col md:flex-row gap-2">
+        <input id="opToken" type="password" placeholder="Operator Bearer Token..." class="w-48 bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-100">
         <input id="opNote" type="text" placeholder="Optional operator note or follow-up question..." class="flex-1 bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-100">
         <button onclick="sendDecision('APPROVE')" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">APPROVE (Receipt Only)</button>
         <button onclick="sendDecision('REJECT')" class="px-4 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">REJECT</button>
@@ -234,7 +268,6 @@ def _render_dashboard_html(
       <div id="decisionResult">{receipt_banner}</div>
     </section>
 
-    <!-- Expandable Technical Drawers -->
     <section class="space-y-2">
       <details class="bg-slate-900 border border-slate-800 rounded-lg p-3">
         <summary class="cursor-pointer text-xs font-bold uppercase text-slate-300">Timeline, Hypotheses & Missing Evidence</summary>
@@ -259,17 +292,21 @@ def _render_dashboard_html(
   </div>
   <script>
     async function sendDecision(action) {{
+      const token = document.getElementById('opToken').value;
       const note = document.getElementById('opNote').value;
       const res = await fetch('/api/incidents/{html.escape(selected_id)}/decision', {{
         method: 'POST',
-        headers: {{'Content-Type': 'application/json'}},
-        body: JSON.stringify({{action: action, operator_id: 'oncall-engineer', operator_note: note}})
+        headers: {{
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        }},
+        body: JSON.stringify({{action: action, operator_note: note}})
       }});
       const data = await res.json();
       if (res.ok) {{
         window.location.reload();
       }} else {{
-        alert('Error: ' + JSON.stringify(data));
+        alert('Error (' + res.status + '): ' + JSON.stringify(data));
       }}
     }}
   </script>
@@ -277,10 +314,15 @@ def _render_dashboard_html(
 </html>"""
 
 
-def create_app(output_dir: Path | str = "outputs") -> FastAPI:
-    """Create the FastAPI Consent-Integrity HITL Dashboard app."""
+def create_app(
+    output_dir: Path | str = "outputs",
+    operator_tokens: Optional[dict[str, str]] = None,
+) -> FastAPI:
+    """Create the FastAPI Consent-Integrity HITL Dashboard app with authenticated decisions."""
     out_root = Path(output_dir)
-    app = FastAPI(title="Sakshi Consent-Integrity HITL Dashboard", version="2.1.0")
+    tokens = _load_operator_tokens(operator_tokens)
+    app = FastAPI(title="Sakshi Consent-Integrity HITL Dashboard", version="2.2.0")
+    app.state.operator_tokens = tokens
 
     @app.get("/", response_class=HTMLResponse)
     def index(incident: Optional[str] = None) -> HTMLResponse:
@@ -303,17 +345,31 @@ def create_app(output_dir: Path | str = "outputs") -> FastAPI:
         return PlainTextResponse(content=render_approval_markdown(pkg))
 
     @app.post("/api/incidents/{incident_id}/decision")
-    def post_decision(incident_id: str, req: DecisionRequest) -> dict[str, Any]:
+    def post_decision(
+        incident_id: str,
+        req: DecisionRequest,
+        authorization: Optional[str] = Header(default=None),
+        x_sakshi_token: Optional[str] = Header(default=None),
+    ) -> dict[str, Any]:
+        principal = _authenticate_operator(tokens, authorization, x_sakshi_token)
         pkg = _load_package(out_root, incident_id)
-        updated_pkg, receipt = apply_hitl_decision(
-            package=pkg,
-            action=req.action,
-            output_dir=out_root,
-            operator_id=req.operator_id,
-            operator_note=req.operator_note,
-        )
+        try:
+            updated_pkg, receipt = apply_hitl_decision(
+                package=pkg,
+                action=req.action,
+                output_dir=out_root,
+                operator_id=principal,
+                operator_note=req.operator_note,
+                idempotency_key=req.idempotency_key,
+                expected_version=req.expected_version,
+                reopen=req.reopen,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
         return {
             "status": updated_pkg.human_approval_gate.status,
+            "operator_id": principal,
             "auto_execute_on_approve": False,
             "receipt": receipt,
         }

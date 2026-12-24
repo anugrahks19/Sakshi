@@ -66,7 +66,8 @@ def test_web_ui_renders_all_three_judge_hooks_and_handles_decisions(tmp_path: Pa
     pkg = build_approval_package(l1, include_level2=True)
     export_approval_package(pkg, out_dir)
 
-    client = TestClient(create_app(out_dir))
+    app = create_app(out_dir, operator_tokens={"test-secret-tok": "sre-1"})
+    client = TestClient(app)
     resp = client.get("/")
     assert resp.status_code == 200
     body = resp.text
@@ -75,12 +76,20 @@ def test_web_ui_renders_all_three_judge_hooks_and_handles_decisions(tmp_path: Pa
     assert "Hallucination Interception" in body
     assert "NOT_APPLIED" in body
 
+    unauth = client.post(
+        "/api/incidents/inc-02-schema-rename/decision",
+        json={"action": "APPROVE"},
+    )
+    assert unauth.status_code == 401
+
     dec = client.post(
         "/api/incidents/inc-02-schema-rename/decision",
-        json={"action": "REQUEST_MORE_INVESTIGATION", "operator_id": "sre-1", "operator_note": "Check upstream Kafka lag"},
+        headers={"Authorization": "Bearer test-secret-tok"},
+        json={"action": "REQUEST_MORE_INVESTIGATION", "operator_note": "Check upstream Kafka lag"},
     )
     assert dec.status_code == 200
     payload = dec.json()
     assert payload["status"] == "MORE_INVESTIGATION_REQUESTED"
+    assert payload["operator_id"] == "sre-1"
     assert payload["auto_execute_on_approve"] is False
     assert payload["receipt"]["execution_performed"] is False

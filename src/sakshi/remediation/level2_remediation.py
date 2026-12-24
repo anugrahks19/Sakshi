@@ -1,7 +1,13 @@
-"""Level 02 Remediation Engine with Hard Gate, Typed Proposals & Multi-Domain Read-Only Validation.
+"""Level 02 Remediation Engine with Fail-Closed Hard Gate, Typed Proposals & Read-Only Validation (v2.2).
 
 Consumes the frozen `Level1Result` from Track A and emits a strictly `NOT_APPLIED`
 `RemediationProposal` + `ApprovalPackage` (all 8 FAQ Q60 fields).
+
+Hard Gate Precedence (Aligned with Track A nodes.py):
+  1. INCONCLUSIVE (rca_status or confidence_level) -> GATHER_EVIDENCE (takes precedence over is_real_incident=False)
+  2. Verifier FAIL or unresolved contradictions (stage1 == FAIL, stage2_entailment == FAIL, contradictions != NONE) -> GATHER_EVIDENCE
+  3. FALSE_ALARM (rca_status == FALSE_ALARM or not is_real_incident) -> NO_OP
+  4. DIAGNOSED -> Synthesize minimal NOT_APPLIED proposal + run mandatory domain validators
 """
 
 from __future__ import annotations
@@ -27,6 +33,18 @@ def _infer_target_component(l1: Level1Result) -> str:
     return "platform:unknown_component"
 
 
+def _has_verifier_failure(l1: Level1Result) -> Optional[str]:
+    reasons: list[str] = []
+    if l1.verifier_stage1 == "FAIL":
+        reasons.append("verifier_stage1=FAIL")
+    if l1.verifier_stage2_entailment == "FAIL":
+        reasons.append("verifier_stage2_entailment=FAIL")
+    contradictions = (l1.verifier_stage2_contradictions or "").strip()
+    if contradictions and contradictions.upper() != "NONE":
+        reasons.append(f"verifier_stage2_contradictions={contradictions}")
+    return "; ".join(reasons) if reasons else None
+
+
 def _synthesize_diagnosed_proposal(
     l1: Level1Result,
     broker: Optional[ReadOnlyBrokerProtocol] = None,
@@ -37,7 +55,6 @@ def _synthesize_diagnosed_proposal(
     impacted = list(dict.fromkeys(l1.affected_components + l1.downstream_dependencies))
     why = l1.why_it_happened or l1.what_went_wrong or "Verified root cause from Level 1 diagnosis."
 
-    # Optional read-only inspection via broker (never mutates)
     config_hint = ""
     if broker is not None and target.endswith((".yaml", ".yml", ".json", ".sql", ".py")):
         try:
@@ -210,7 +227,6 @@ def _synthesize_diagnosed_proposal(
             rollback_plan="Restore quarantined partition records from immutable raw archive if partner confirms valid schema.",
         )
 
-    # Generic / unseen Class 10+ / multi-root-cause safe escalation
     return RemediationProposal(
         applied=False,
         status="NOT_APPLIED",
@@ -233,22 +249,11 @@ def generate_remediation(
     broker: Optional[ReadOnlyBrokerProtocol] = None,
     platform_dir: Optional[Path] = None,
 ) -> RemediationProposal:
-    """Level 02 Hard Gate + Remediation Synthesis + Multi-Domain Read-Only Validation."""
-    # Hard Gate: NEVER propose mutating remediation for FALSE_ALARM or INCONCLUSIVE
-    if l1.rca_status == "FALSE_ALARM" or not l1.is_real_incident:
-        proposal = RemediationProposal(
-            applied=False,
-            status="NOT_APPLIED",
-            action_type="NO_OP",
-            target_component=_infer_target_component(l1),
-            proposed_change="NO ACTION REQUIRED — Corroborated false alarm; metrics and pipeline health are nominal.",
-            justification="Level 02 Hard Gate suppresses mutating remediations on corroborated false alarms.",
-            risks=["None (no system change proposed)."],
-            impacted_components=list(l1.affected_components),
-            validation_approach="Continue passive monitoring; optionally tune alert threshold to reduce future noise.",
-            rollback_plan="Not applicable (NO_OP).",
-        )
-    elif l1.rca_status == "INCONCLUSIVE" or l1.confidence_level == "INCONCLUSIVE":
+    """Level 02 Fail-Closed Hard Gate + Remediation Synthesis + Multi-Domain Read-Only Validation."""
+    verifier_fail = _has_verifier_failure(l1)
+
+    # 1. INCONCLUSIVE takes strict precedence over is_real_incident=False (Finding #11)
+    if l1.rca_status == "INCONCLUSIVE" or l1.confidence_level == "INCONCLUSIVE":
         missing = "; ".join(l1.missing_evidence_and_limitations) or "Missing corroborating logs/metrics."
         proposal = RemediationProposal(
             applied=False,
@@ -262,6 +267,38 @@ def generate_remediation(
             validation_approach="Collect missing telemetry and use 'Request More Investigation' in the HITL gate.",
             rollback_plan="Not applicable (GATHER_EVIDENCE).",
         )
+    # 2. Failed Level 1 verification or unresolved contradictions block mutating proposals (Finding #4)
+    elif verifier_fail is not None and l1.rca_status != "FALSE_ALARM":
+        proposal = RemediationProposal(
+            applied=False,
+            status="NOT_APPLIED",
+            action_type="GATHER_EVIDENCE",
+            target_component=_infer_target_component(l1),
+            proposed_change=(
+                f"GATHER ADDITIONAL READ-ONLY EVIDENCE — Level 1 verification failed ({verifier_fail}). "
+                "Mutating remediation suppressed until evidence grounding passes."
+            ),
+            justification=f"Level 02 Hard Gate blocks mutating proposals when Level 1 verifiers fail ({verifier_fail}).",
+            risks=["Unverified claims or unresolved contradictions could target the wrong component."],
+            impacted_components=list(l1.affected_components),
+            validation_approach="Trigger 'Request More Investigation' to re-ground claims against verified telemetry.",
+            rollback_plan="Not applicable (GATHER_EVIDENCE).",
+        )
+    # 3. Corroborated FALSE_ALARM -> NO_OP
+    elif l1.rca_status == "FALSE_ALARM" or not l1.is_real_incident:
+        proposal = RemediationProposal(
+            applied=False,
+            status="NOT_APPLIED",
+            action_type="NO_OP",
+            target_component=_infer_target_component(l1),
+            proposed_change="NO ACTION REQUIRED — Corroborated false alarm; metrics and pipeline health are nominal.",
+            justification="Level 02 Hard Gate suppresses mutating remediations on corroborated false alarms.",
+            risks=["None (no system change proposed)."],
+            impacted_components=list(l1.affected_components),
+            validation_approach="Continue passive monitoring; optionally tune alert threshold to reduce future noise.",
+            rollback_plan="Not applicable (NO_OP).",
+        )
+    # 4. Verified DIAGNOSED -> Synthesize minimal NOT_APPLIED proposal
     else:
         proposal = _synthesize_diagnosed_proposal(l1, broker=broker)
 
